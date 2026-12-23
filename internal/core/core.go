@@ -6,12 +6,14 @@ import "time"
 
 // Input is one moment in a run, translated from an agent's own event format.
 type Input struct {
-	Kind    string // "prompt", "before", "after", "end"
+	Kind    string // "prompt", "before", "after", "batch" (a set of parallel calls ended), "end"
+	Call    string // identifies one tool call
 	Session string
 	Agent   string // empty for the main agent, set for subagents
 	Project string
 	Prompt  string
-	Tool    string // "shell", "edit", "note" (bookkeeping only) or "other"
+	Tool    string // "shell", "edit", "external" (may do anything), "note"
+	// (bookkeeping only) or "other" (changes no files)
 	Command string
 	File    string
 	Output  string
@@ -21,7 +23,7 @@ type Input struct {
 
 // Event is one line of the session log.
 type Event struct {
-	Kind    string    `json:"k"` // "prompt", "call", "trip", "summary"
+	Kind    string    `json:"k"` // "prompt", "call", "outside" (files changed between calls), "trip", "summary"
 	Time    time.Time `json:"t"`
 	Agent   string    `json:"a,omitempty"`
 	Project string    `json:"p,omitempty"`

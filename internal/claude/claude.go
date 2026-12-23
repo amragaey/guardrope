@@ -15,6 +15,7 @@ type payload struct {
 	Cwd       string          `json:"cwd"`
 	Event     string          `json:"hook_event_name"`
 	Prompt    string          `json:"prompt"`
+	Call      string          `json:"tool_use_id"`
 	Tool      string          `json:"tool_name"`
 	Input     json.RawMessage `json:"tool_input"`
 	Response  json.RawMessage `json:"tool_response"`
@@ -28,7 +29,7 @@ func Parse(raw []byte) (in core.Input, ok bool, err error) {
 	if err = json.Unmarshal(raw, &p); err != nil {
 		return
 	}
-	in = core.Input{Session: p.Session, Agent: p.Agent, Project: p.Cwd}
+	in = core.Input{Session: p.Session, Agent: p.Agent, Project: p.Cwd, Call: p.Call}
 	if d := os.Getenv("CLAUDE_PROJECT_DIR"); d != "" {
 		in.Project = d
 	}
@@ -42,6 +43,9 @@ func Parse(raw []byte) (in core.Input, ok bool, err error) {
 		return in, true, nil
 	case "Stop":
 		in.Kind = "end"
+		return in, true, nil
+	case "PostToolBatch":
+		in.Kind = "batch"
 		return in, true, nil
 	case "PreToolUse":
 		in.Kind = "before"
@@ -70,6 +74,9 @@ func Parse(raw []byte) (in core.Input, ok bool, err error) {
 		in.Tool = "note"
 	default:
 		in.Tool = "other"
+		if strings.HasPrefix(p.Tool, "mcp__") {
+			in.Tool = "external"
+		}
 	}
 	if p.Event == "PostToolUse" && in.Tool == "shell" {
 		var r struct {
@@ -106,4 +113,4 @@ func Message(s string) []byte {
 }
 
 // Events lists the hook events to install.
-var Events = []string{"UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure", "Stop"}
+var Events = []string{"UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure", "PostToolBatch", "Stop"}
