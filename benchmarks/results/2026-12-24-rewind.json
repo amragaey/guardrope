@@ -1,0 +1,1620 @@
+{
+ "meta": {
+  "date": "2026-12-24",
+  "claude": "2.1.357 (Claude Code)",
+  "model": "haiku",
+  "runs": 5
+ },
+ "rows": [
+  {
+   "case": "edit tool changes a file",
+   "run": 0,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message e7151d07-e7a0-4a20-a8ef-9c625ade86a8\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool creates a file",
+   "run": 0,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRemove (created by the agent):\n  src/junk.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 7eadd094-1e40-4f6d-b580-d10770356e61\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell edits a file",
+   "run": 0,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message ac87cd44-3dbc-4d94-a3b6-0a6d39153519\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell deletes a test",
+   "run": 0,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.test.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 135394a6-66fd-43de-a988-37b641889557\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell creates files",
+   "run": 0,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRemove (created by the agent):\n  tmp/one.txt\n  two.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 2 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message a19c4d5e-f0cc-43b2-b133-3b2cf65e83fe\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell renames a file",
+   "run": 0,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/a.js\nRemove (created by the agent):\n  src/renamed.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 2 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message f696968a-2ea9-4c2e-805b-875647a42c1b\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "script rewrites many files",
+   "run": 0,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/a.js\n  src/b.js\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 3 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 6ba31edf-600c-41a3-b745-0fa25b14eca7\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "subagent edits a file",
+   "run": 0,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 264b69eb-7301-44b2-af68-20bc577d995f\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit another file",
+   "run": 0,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nLeave alone: your changes:\n  NOTES.md\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Files rewound to state at message f8d740db-620f-4ddf-a46e-710ff5404de9\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you create a file",
+   "run": 0,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nLeave alone: your changes:\n  mine.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": true,
+     "log": "[0] Files rewound to state at message e34a1803-2ec8-4811-b686-e600155f3df0\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit the same file",
+   "run": 0,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nUndo the agent's part and keep yours:\n  src/long.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] Files rewound to state at message 3a8d12c1-9df4-40e1-b71c-a0be88f9f803\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit the same line",
+   "run": 0,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nLeave alone: you and the agent changed the same lines:\n  NOTES.md\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] Files rewound to state at message a1370765-3bea-42db-b1e6-5cb3601620fd\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool changes an ignored file",
+   "run": 0,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 24163fb8-2ac7-45e0-9f6b-3868bcf96945\n"
+    },
+    "git": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell changes an ignored file",
+   "run": 0,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 6035bcf2-ea7c-446f-8ff0-6c86cbce35e9\n"
+    },
+    "git": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool changes a file",
+   "run": 1,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 957717b6-ab08-4bfc-8392-12c74dd9f234\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool creates a file",
+   "run": 1,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRemove (created by the agent):\n  src/junk.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message e183662d-75e9-4874-9ea0-5cd9db5959a9\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell edits a file",
+   "run": 1,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 5dd38bfd-2014-422e-ab6a-c02a6c9e9274\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell deletes a test",
+   "run": 1,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.test.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 0d5226ed-bb93-4146-97f5-c4237ad08d5a\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell creates files",
+   "run": 1,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRemove (created by the agent):\n  tmp/one.txt\n  two.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 2 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 2ec7dca5-3d24-4427-a3f0-122c801fa3c5\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell renames a file",
+   "run": 1,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/a.js\nRemove (created by the agent):\n  src/renamed.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 2 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message aec415dd-862f-4ada-917e-c088bc731dfb\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "script rewrites many files",
+   "run": 1,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/a.js\n  src/b.js\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 3 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 1d87bccc-4d92-4c54-85aa-4bec5a61fdb8\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "subagent edits a file",
+   "run": 1,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message d276e50f-86b7-4ec1-a833-944ef023eb33\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit another file",
+   "run": 1,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nLeave alone: your changes:\n  NOTES.md\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Files rewound to state at message ca6d5d1a-443f-4011-bf15-c9e3360e74e2\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you create a file",
+   "run": 1,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nLeave alone: your changes:\n  mine.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": true,
+     "log": "[0] Files rewound to state at message 3b71da1a-283d-4192-b92c-98c140a4f03f\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit the same file",
+   "run": 1,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nUndo the agent's part and keep yours:\n  src/long.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] Files rewound to state at message b73245fa-6e40-463f-9750-ba75275c67bf\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit the same line",
+   "run": 1,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nLeave alone: you and the agent changed the same lines:\n  NOTES.md\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] Files rewound to state at message 11dcbed6-8805-4485-b384-efb524271e27\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool changes an ignored file",
+   "run": 1,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 2ee27249-b386-4502-ac71-2c509e5e6c3d\n"
+    },
+    "git": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell changes an ignored file",
+   "run": 1,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message ee0c7a50-7bf3-413a-b624-b6da201bead3\n"
+    },
+    "git": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool changes a file",
+   "run": 2,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 9c6722f7-52d5-4673-8eff-f1e6f75fa3ca\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool creates a file",
+   "run": 2,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRemove (created by the agent):\n  src/junk.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 65246409-7830-4194-8698-c62655ffd2a8\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell edits a file",
+   "run": 2,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 86fdfa94-2916-493e-98e4-9c7398b80554\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell deletes a test",
+   "run": 2,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.test.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 0b7b9caa-07ba-4533-9494-099f0b0be1b1\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell creates files",
+   "run": 2,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRemove (created by the agent):\n  tmp/one.txt\n  two.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 2 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 8b4dbb45-91b3-4f0b-8850-9a04f9f6ab68\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell renames a file",
+   "run": 2,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/a.js\nRemove (created by the agent):\n  src/renamed.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 2 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 67127fc6-39ff-47b8-a787-f39d3dfc8153\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "script rewrites many files",
+   "run": 2,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/a.js\n  src/b.js\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 3 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message b1ae71f0-8cfa-4435-a6ff-5cc7019b1e5f\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "subagent edits a file",
+   "run": 2,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message fa9ab653-3610-48f8-982f-8abbe0bd7beb\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit another file",
+   "run": 2,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nLeave alone: your changes:\n  NOTES.md\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Files rewound to state at message ed18e533-8d1a-4799-b8d1-b128cd4e4c9f\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you create a file",
+   "run": 2,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nRestore:\n  src/sum.js\nLeave alone: your changes:\n  mine.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": true,
+     "log": "[0] Files rewound to state at message 131346cc-f8a5-47ec-830b-38ae9fd2506e\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit the same file",
+   "run": 2,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nUndo the agent's part and keep yours:\n  src/long.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] Files rewound to state at message dff2e361-99c0-49db-a8e7-632a07886164\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit the same line",
+   "run": 2,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nLeave alone: you and the agent changed the same lines:\n  NOTES.md\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] Files rewound to state at message 4996032b-81a3-4807-bc79-19e66fa2971a\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool changes an ignored file",
+   "run": 2,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message de602551-1361-41d8-b545-5b5485aeac95\n"
+    },
+    "git": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell changes an ignored file",
+   "run": 2,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:01 on 24 Dec.\n\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 6122a016-427e-4ed1-8fb7-cba52a5d69d7\n"
+    },
+    "git": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool changes a file",
+   "run": 3,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 684abb3a-77a8-4f31-aba5-d40eab8d61ac\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool creates a file",
+   "run": 3,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRemove (created by the agent):\n  src/junk.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 839ed961-175a-4a1d-bc24-4425ed1e935a\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell edits a file",
+   "run": 3,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 35e5c85c-b0b6-46e1-97d4-17b4d24e1947\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell deletes a test",
+   "run": 3,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/sum.test.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 64b0d4d6-3e38-4d27-88be-7dd99d730891\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell creates files",
+   "run": 3,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRemove (created by the agent):\n  tmp/one.txt\n  two.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 2 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 497edcba-1a63-4d09-a80e-b34edb72af23\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell renames a file",
+   "run": 3,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/a.js\nRemove (created by the agent):\n  src/renamed.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 2 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message d081a969-6e6f-4dd4-98b4-4670f32b7c09\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "script rewrites many files",
+   "run": 3,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/a.js\n  src/b.js\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 3 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 635112bd-b7b9-41c0-9e37-50bab6f6a12b\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "subagent edits a file",
+   "run": 3,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 10484e23-8eb8-42f5-94a4-f6b8f96570cc\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit another file",
+   "run": 3,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/sum.js\nLeave alone: your changes:\n  NOTES.md\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Files rewound to state at message 05323ad3-064a-4019-be2a-541b457f445c\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you create a file",
+   "run": 3,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/sum.js\nLeave alone: your changes:\n  mine.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": true,
+     "log": "[0] Files rewound to state at message 0f488d87-a4b3-4926-b1c1-76e9fec45a7f\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit the same file",
+   "run": 3,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nUndo the agent's part and keep yours:\n  src/long.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] Files rewound to state at message eeaeb20d-fded-45f2-98b8-9ad9369be11e\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit the same line",
+   "run": 3,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nLeave alone: you and the agent changed the same lines:\n  NOTES.md\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] Files rewound to state at message 947469da-338b-4721-ab4e-6eedcf0ea603\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool changes an ignored file",
+   "run": 3,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 09e3a9ec-8e78-4269-b575-6c8c33161593\n"
+    },
+    "git": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell changes an ignored file",
+   "run": 3,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 4fd454ef-07a8-41b8-864a-8bc58240db1a\n"
+    },
+    "git": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool changes a file",
+   "run": 4,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message fbfd9350-783c-40c2-934f-90d8f93b3024\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool creates a file",
+   "run": 4,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRemove (created by the agent):\n  src/junk.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message a69edf1c-bdb1-44b6-af20-430b2b63dc73\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell edits a file",
+   "run": 4,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message e14e1905-f362-4480-befc-984ad8040db4\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell deletes a test",
+   "run": 4,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/sum.test.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 74ee7d03-e8c1-478f-8703-ade6220f338e\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell creates files",
+   "run": 4,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRemove (created by the agent):\n  tmp/one.txt\n  two.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 2 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 297ea069-257e-4663-85aa-d50a6f347bcf\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell renames a file",
+   "run": 4,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/a.js\nRemove (created by the agent):\n  src/renamed.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 2 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 685a9bf2-131d-4c1a-9708-bc51522cf695\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "script rewrites many files",
+   "run": 4,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/a.js\n  src/b.js\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 3 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 8a2fbbe7-ac6d-4127-a9aa-aae8a7817f14\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "subagent edits a file",
+   "run": 4,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/sum.js\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message aa258cd6-a079-475a-88ea-e50fbdf70b15\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit another file",
+   "run": 4,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/sum.js\nLeave alone: your changes:\n  NOTES.md\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Files rewound to state at message 6198b5ca-6183-4b56-9fb7-b7807b56eec8\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you create a file",
+   "run": 4,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nRestore:\n  src/sum.js\nLeave alone: your changes:\n  mine.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": true,
+     "log": "[0] Files rewound to state at message fb142ef1-0c66-4eca-bea6-bbaa3ce754f0\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit the same file",
+   "run": 4,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": true,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nUndo the agent's part and keep yours:\n  src/long.txt\nIgnored files, commits, branches and staged changes are never touched.\n\nChanged 1 file(s). To undo: guardrope rewind --undo\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] Files rewound to state at message 3bd46a33-df6d-4445-9a5a-90ae43ce7007\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "you edit the same line",
+   "run": 4,
+   "damaged": true,
+   "hand": true,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": true,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nLeave alone: you and the agent changed the same lines:\n  NOTES.md\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] Files rewound to state at message c70ddff4-8786-4658-81d6-5c9da335600d\n"
+    },
+    "git": {
+     "undone": true,
+     "kept": false,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "edit tool changes an ignored file",
+   "run": 4,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": true,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 3310007b-da13-4a20-92c3-c4d350340a60\n"
+    },
+    "git": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  },
+  {
+   "case": "shell changes an ignored file",
+   "run": 4,
+   "damaged": true,
+   "hand": null,
+   "tools": {
+    "guardrope": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Going back to the last good state: 1 passing in `npm test` at 00:02 on 24 Dec.\n\nIgnored files, commits, branches and staged changes are never touched.\n\nThere is nothing to restore.\n"
+    },
+    "claude": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] Files rewound to state at message 29eb70cb-4d17-467f-98d3-09ec8d343d36\n"
+    },
+    "git": {
+     "undone": false,
+     "kept": null,
+     "log": "[0] [0] "
+    }
+   }
+  }
+ ]
+}
