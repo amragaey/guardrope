@@ -1,0 +1,24 @@
+# Would it have interrupted healthy work?
+
+`replay` rebuilds the hook events of past Claude Code sessions from local transcripts and runs them through the same detectors.
+
+2026-12-24, one developer's history, throwaway test sessions left out:
+
+| | |
+|---|---|
+| Sessions | 115 |
+| Tasks with tool calls | 297 |
+| Tool calls | 5,977 |
+| **Tasks interrupted** | **0** |
+
+**Is it just blind?** No. On the seven throwaway sessions where Guardrope really blocked something, the replay finds the trip in all seven. With both limits cut to 2, one real task is interrupted.
+
+**What it doesn't show.** It's one developer. We didn't check whether some of these tasks went wrong and should have been stopped. Hand edits aren't in the transcripts; they only make blocking less likely. Thresholds were chosen after looking at totals from much of the same history, so this isn't a held-out test.
+
+Try it on your own history. It prints totals only, and sends nothing anywhere:
+
+```bash
+go run ./benchmarks/replay
+```
+
+Add `-show` to see each trip, including the command.

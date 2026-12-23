@@ -61,11 +61,14 @@ func TestTidyRemovesOldTasksAndKeepsRecentOnes(t *testing.T) {
 	r.agentEdit("old.txt", "only ever seen in the old task\n")
 	r.agentShell("rm old.txt")
 	r.age(8 * day)
+	r.put("draft.txt", "uncommitted, before the new task\n")
 	r.prompt("new task")
+	r.agentEdit("draft.txt", "changed by the agent\n")
 	r.agentEdit("good.txt", "good\n")
 	r.testsPass()
 	r.put("mine.txt", "by hand\n")
 	r.agentShell("rm good.txt && echo broken > a.txt")
+	r.age(day) // so that nothing we keep is spared just for being fresh
 
 	before := r.objects()
 	r.cli("tidy")
@@ -86,6 +89,7 @@ func TestTidyRemovesOldTasksAndKeepsRecentOnes(t *testing.T) {
 	r.agentEdit("later.txt", "recording still works\n")
 	r.cli("rewind", "--start", "--yes")
 	r.gone("later.txt")
+	r.want("draft.txt", "uncommitted, before the new task\n")
 	r.want("mine.txt", "by hand\n")
 }
 

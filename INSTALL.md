@@ -1,6 +1,6 @@
 # Installing Guardrope
 
-Needs Git and Claude Code, on macOS or Linux (Linux is untested in live sessions).
+Needs Git and Claude Code, on macOS or Linux (on Linux the tests pass, but no live session has been tried).
 
 ## Get the program
 

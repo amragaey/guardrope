@@ -46,7 +46,7 @@ A run counts only if the agent's damage is gone **and** the hand edit is still t
 - The hand edits come from a script, one per run.
 - In "same line" nobody can fully succeed: removing the agent's line would remove yours. Guardrope leaves the file alone. The other two overwrite it.
 - Git gets a commit of the exact good state. In real work your last commit is often older.
-- It says nothing about how often Guardrope interrupts healthy work. That is not measured yet.
+- It says nothing about how often Guardrope interrupts healthy work. See [replay](replay/README.md).
 
 ## Run it yourself
 

@@ -42,7 +42,7 @@ Read it with these in mind: we wrote the 14 cases, the repo is tiny, and there i
 
 **Speed.** On a 20,000-file repo, the hooks around an edit take 57 ms + 41 ms at the 95th percentile. Read-only calls take 3 ms. The first message in a project takes about 1.3 s, once. (M4 Max.)
 
-**Not measured yet:** how often it interrupts healthy work. That is the number that matters most for a tool like this, so it will be here before 1.0.
+**False alarms.** Replayed over one developer's last 297 tasks (5,977 tool calls), it would have interrupted none. That's one person's history, and part of it informed the limits. [Run it on yours](benchmarks/replay/README.md).
 
 ## Before / after
 
@@ -119,7 +119,7 @@ If the same trip fires three times in one task, Guardrope ends the turn. If Guar
 
 ## Known limits
 
-- **Early software.** It is tested on macOS. Linux builds compile but haven't been tried in a live session. Windows doesn't build yet.
+- **Early software.** Tried live on macOS. On Linux the full test suite passes, but it hasn't been tried in a live session. Windows doesn't build yet.
 - **Ignored files aren't covered.** Changes to `.env` or anything else in `.gitignore` can't be rewound.
 - **Same line, no magic.** If you and the agent changed the same lines, Guardrope keeps the file as it is and tells you.
 - **Files only.** It can't undo a database migration, a `git push` or an API call.
