@@ -1,0 +1,12 @@
+name: False alarm
+description: Guardrope blocked something it should have left alone
+labels: [false-alarm]
+body:
+  - type: textarea
+    attributes: { label: "What was the agent doing, and why was that fine?" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "Output of `guardrope report`", description: Remove anything private first., render: text }
+    validations: { required: true }
+  - type: input
+    attributes: { label: "Versions", description: "`guardrope version` and `claude --version`" }
