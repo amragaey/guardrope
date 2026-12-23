@@ -126,7 +126,12 @@ func prepareLater(project string) {
 	if err != nil {
 		return
 	}
-	c := exec.Command(exe, "prepare", project)
+	background(exe, "prepare", project)
+}
+
+// background starts a command that outlives the hook.
+func background(exe string, args ...string) {
+	c := exec.Command(exe, args...)
 	c.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	_ = c.Start() // no pipes are attached, so the hook does not wait for it
 }
@@ -159,6 +164,30 @@ func prepareCommand(args []string) error {
 	}
 	_, _, err = s.Take(ctx, snap.Entry{Kind: "start", Note: "first snapshot"})
 	return err
+}
+
+// tidyLater removes old snapshots, at most once a day.
+func tidyLater(home string) {
+	if !snap.TidyDue(home) {
+		return
+	}
+	if exe, err := os.Executable(); err == nil {
+		background(exe, "tidy")
+	}
+}
+
+func tidyCommand() error {
+	st, err := store.Open()
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+	if err := snap.TidyAll(ctx, st.Dir()); err != nil {
+		st.LogError("tidy", err)
+		return err
+	}
+	return nil
 }
 
 func openSnapshots(ctx context.Context) (*snap.Store, func(), error) {

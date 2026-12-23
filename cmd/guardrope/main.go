@@ -59,6 +59,8 @@ func main() {
 		err = snapshotsCommand()
 	case "prepare": // started in the background by a hook
 		err = prepareCommand(args[1:])
+	case "tidy": // started in the background by a hook
+		err = tidyCommand()
 	default:
 		err = command(args[0], args[1:])
 	}
@@ -121,6 +123,7 @@ func handle(st *store.Store, in core.Input) ([]byte, error) {
 	switch in.Kind {
 	case "prompt":
 		record(st, in)
+		tidyLater(st.Dir())
 		return nil, st.Append(in.Session, core.Event{Kind: "prompt", Project: in.Project})
 	case "batch":
 		record(st, in)

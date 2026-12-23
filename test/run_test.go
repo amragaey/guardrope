@@ -39,7 +39,8 @@ type run struct {
 
 func newRun(t *testing.T) *run {
 	r := &run{t: t, home: t.TempDir(), project: t.TempDir()}
-	t.Cleanup(r.settle) // runs before the folders are deleted
+	os.WriteFile(filepath.Join(r.home, "tidied"), nil, 0o600) // cleanup has its own tests
+	t.Cleanup(r.settle)                                       // runs before the folders are deleted
 	return r
 }
 

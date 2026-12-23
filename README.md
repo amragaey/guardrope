@@ -124,7 +124,7 @@ If the same trip fires three times in one task, Guardrope ends the turn. If Guar
 - **Same line, no magic.** If you and the agent changed the same lines, Guardrope keeps the file as it is and tells you.
 - **Files only.** It can't undo a database migration, a `git push` or an API call.
 - **Tests it can't recognise** never mark a state as good. `rewind --start` still works.
-- **Snapshots aren't cleaned up yet.** They live in `~/.guardrope/snapshots`.
+- **A week of history.** Older snapshots are removed, except your latest task. Projects idle for a month are forgotten.
 - **Claude Code only.**
 
 Next up: flip-flopping edits, weakened tests, protected files, and a log of out-of-scope edits. None of these are detected today.
