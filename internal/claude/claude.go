@@ -2,7 +2,9 @@
 package claude
 
 import (
+	"bytes"
 	"encoding/json"
+	"io"
 	"os"
 	"strings"
 
@@ -15,6 +17,7 @@ type payload struct {
 	Cwd       string          `json:"cwd"`
 	Event     string          `json:"hook_event_name"`
 	Prompt    string          `json:"prompt"`
+	Log       string          `json:"transcript_path"`
 	Call      string          `json:"tool_use_id"`
 	Tool      string          `json:"tool_name"`
 	Input     json.RawMessage `json:"tool_input"`
@@ -29,7 +32,7 @@ func Parse(raw []byte) (in core.Input, ok bool, err error) {
 	if err = json.Unmarshal(raw, &p); err != nil {
 		return
 	}
-	in = core.Input{Session: p.Session, Agent: p.Agent, Project: p.Cwd, Call: p.Call}
+	in = core.Input{Session: p.Session, Agent: p.Agent, Project: p.Cwd, Dir: p.Cwd, Call: p.Call}
 	if d := os.Getenv("CLAUDE_PROJECT_DIR"); d != "" {
 		in.Project = d
 	}
@@ -40,6 +43,9 @@ func Parse(raw []byte) (in core.Input, ok bool, err error) {
 			return in, false, nil
 		}
 		in.Kind, in.Prompt = "prompt", p.Prompt
+		if len(p.Prompt) < 200 { // "yes, do that" agrees to whatever was just proposed
+			in.Context = lastReply(p.Log)
+		}
 		return in, true, nil
 	case "Stop":
 		in.Kind = "end"
@@ -62,6 +68,13 @@ func Parse(raw []byte) (in core.Input, ok bool, err error) {
 		File       string `json:"file_path"`
 		Notebook   string `json:"notebook_path"`
 		Background bool   `json:"run_in_background"`
+		Old        string `json:"old_string"`
+		New        string `json:"new_string"`
+		Content    string `json:"content"`
+		Edits      []struct {
+			Old string `json:"old_string"`
+			New string `json:"new_string"`
+		} `json:"edits"`
 	}
 	_ = json.Unmarshal(p.Input, &args) // other tools have other shapes
 	switch p.Tool {
@@ -70,6 +83,11 @@ func Parse(raw []byte) (in core.Input, ok bool, err error) {
 		in.Ignore = in.Ignore || args.Background
 	case "Edit", "Write", "MultiEdit", "NotebookEdit":
 		in.Tool, in.File = "edit", args.File+args.Notebook
+		in.Old, in.New = args.Old, args.New+args.Content
+		for _, e := range args.Edits {
+			in.Old += e.Old + "\n"
+			in.New += e.New + "\n"
+		}
 	case "TodoWrite", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet", "ToolSearch":
 		in.Tool = "note"
 	default:
@@ -89,6 +107,38 @@ func Parse(raw []byte) (in core.Input, ok bool, err error) {
 		}
 	}
 	return in, true, nil
+}
+
+// lastReply returns the agent's latest message from the end of a transcript.
+func lastReply(path string) string {
+	const tail = 256 << 10
+	f, err := os.Open(path)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	if st, err := f.Stat(); err == nil && st.Size() > tail {
+		_, _ = f.Seek(-tail, io.SeekEnd)
+	}
+	b, _ := io.ReadAll(io.LimitReader(f, tail))
+	lines := bytes.Split(b, []byte("\n"))
+	for i := len(lines) - 1; i >= 0; i-- {
+		var l struct {
+			Type    string
+			Message struct {
+				Content []struct{ Type, Text string }
+			}
+		}
+		if json.Unmarshal(lines[i], &l) != nil || l.Type != "assistant" {
+			continue
+		}
+		for _, c := range l.Message.Content {
+			if c.Type == "text" {
+				return c.Text
+			}
+		}
+	}
+	return ""
 }
 
 // Deny is the reply that blocks a call and, at level 3, ends the turn.

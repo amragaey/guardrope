@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -51,7 +52,12 @@ func (r *run) settle() {
 		ready, _ := filepath.Glob(filepath.Join(r.home, "snapshots", "*", "ready"))
 		if len(dirs) == len(ready) {
 			if len(dirs) > 0 {
-				time.Sleep(50 * time.Millisecond) // the log line follows the marker
+				for _, d := range dirs { // whoever is still writing holds the lock
+					if f, err := os.OpenFile(filepath.Join(d, "lock"), os.O_RDWR, 0); err == nil {
+						syscall.Flock(int(f.Fd()), syscall.LOCK_EX)
+						f.Close()
+					}
+				}
 			}
 			return
 		}

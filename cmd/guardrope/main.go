@@ -124,7 +124,11 @@ func handle(st *store.Store, in core.Input) ([]byte, error) {
 	case "prompt":
 		record(st, in)
 		tidyLater(st.Dir())
-		return nil, st.Append(in.Session, core.Event{Kind: "prompt", Project: in.Project})
+		earlier, err := st.Task(in.Session)
+		if err != nil {
+			return nil, err
+		}
+		return nil, st.Append(in.Session, core.Event{Kind: "prompt", Project: in.Project, Topics: topics(in, earlier), Made: made(earlier)})
 	case "batch":
 		record(st, in)
 	case "after":
@@ -142,6 +146,12 @@ func handle(st *store.Store, in core.Input) ([]byte, error) {
 		task, err := st.Task(in.Session)
 		if err != nil {
 			return nil, err
+		}
+		targets(&in)
+		if len(in.Made) > 0 {
+			if err := st.Append(in.Session, core.Event{Kind: "made", Made: in.Made}); err != nil {
+				return nil, err
+			}
 		}
 		trip := detect.Before(in, task, st.Allowed(in.Session))
 		if trip == nil {
@@ -181,6 +191,63 @@ func handle(st *store.Store, in core.Input) ([]byte, error) {
 		return claude.Message(b.String()), nil
 	}
 	return nil, nil
+}
+
+// topics lists what the developer has brought up in this session so far.
+func topics(in core.Input, earlier []core.Event) []string {
+	seen := map[string]bool{}
+	var out []string
+	add := func(ts []string) {
+		for _, t := range ts {
+			if !seen[t] {
+				seen[t] = true
+				out = append(out, t)
+			}
+		}
+	}
+	for _, e := range earlier {
+		add(e.Topics)
+	}
+	add(text.Topics(in.Prompt))
+	add(text.Topics(in.Context))
+	return out
+}
+
+// made carries the files the agent created over to the next task.
+func made(earlier []core.Event) (out []string) {
+	for _, e := range earlier {
+		out = append(out, e.Made...)
+	}
+	return out
+}
+
+// targets fills in which existing files a call is about to change.
+func targets(in *core.Input) {
+	var all []text.Target
+	switch in.Tool {
+	case "edit":
+		all = []text.Target{{Path: in.File}}
+	case "shell":
+		all = text.Targets(in.Command)
+	}
+	for _, t := range all {
+		p := t.Path
+		if !filepath.IsAbs(p) {
+			p = filepath.Join(in.Dir, p)
+		}
+		st, err := os.Stat(p)
+		if err != nil {
+			if !t.Deleted && (text.IsTest(p) || text.Protected(p) != "") {
+				in.Made = append(in.Made, p)
+			}
+			continue // new, or a pattern we can't read
+		}
+		in.Targets = append(in.Targets, core.Target{Path: p, Deleted: t.Deleted})
+		if in.Tool == "edit" && in.Old == "" && st.Size() < 1<<20 && text.IsTest(p) { // a whole-file write
+			b, _ := os.ReadFile(p)
+			in.Old = string(b)
+		}
+	}
 }
 
 func command(name string, args []string) error {
@@ -286,7 +353,7 @@ func command(name string, args []string) error {
 			if e.Trip.ID != args[0] {
 				continue
 			}
-			if e.Trip.Kind == "protected" {
+			if e.Trip.Key == "guardrope-command" {
 				return errors.New("this trip protects Guardrope itself and can't be allowed")
 			}
 			if err := st.Allow(e.Session, e.Trip.Key, e.Trip.ID); err != nil {

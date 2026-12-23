@@ -42,7 +42,7 @@ Read it with these in mind: we wrote the 14 cases, the repo is tiny, and there i
 
 **Speed.** On a 20,000-file repo, the hooks around an edit take 57 ms + 41 ms at the 95th percentile. Read-only calls take 3 ms. The first message in a project takes about 1.3 s, once. (M4 Max.)
 
-**False alarms.** Replayed over one developer's last 297 tasks (5,977 tool calls), it would have interrupted none. That's one person's history, and part of it informed the limits. [Run it on yours](benchmarks/replay/README.md).
+**False alarms.** Replayed over one developer's last 297 tasks (5,990 tool calls), it would have interrupted none. That's one person's history, and part of it informed the limits. [Run it on yours](benchmarks/replay/README.md).
 
 ## Before / after
 
@@ -94,6 +94,8 @@ The fourth call is blocked. `guardrope report` shows why.
 |---|---|---|
 | **Blind retry** | The same command failed 3 times with the same error, and nothing changed in between | Something changed, or the agent looked into it first |
 | **Stuck** | The same error survived 4 rounds of edits | The error changes. "9 failed" becoming "3 failed" is progress |
+| **Protected file** | The agent changes an existing `.env`, key, lock file, CI pipeline or Claude settings file | You mentioned it, the agent created it, or a package manager wrote the lock file |
+| **Test tampering** | While tests fail, the agent skips a test, only removes assertions, or deletes a test file | Tests pass, you asked for the change, or it is the agent's own scratch test |
 
 It reads the output, not only the exit code. In one developer's history, 63 of 69 failed checks reported success because the command was piped, as in `npm test | tail`.
 
@@ -127,7 +129,9 @@ If the same trip fires three times in one task, Guardrope ends the turn. If Guar
 - **A week of history.** Older snapshots are removed, except your latest task. Projects idle for a month are forgotten.
 - **Claude Code only.**
 
-Next up: flip-flopping edits, weakened tests, protected files, and a log of out-of-scope edits. None of these are detected today.
+- **It catches the clear cases.** An expected value changed to match wrong output is not blocked, because that is often legitimate. Files changed by a script the agent wrote are not seen either.
+
+Next up: flip-flopping edits, changes made by scripts, and a log of out-of-scope edits. None of these are detected today.
 
 ## Privacy
 

@@ -10,18 +10,21 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/amragaey/guardrope/internal/claude"
 	"github.com/amragaey/guardrope/internal/core"
 	"github.com/amragaey/guardrope/internal/detect"
+	"github.com/amragaey/guardrope/internal/text"
 )
 
 type line struct {
@@ -81,6 +84,10 @@ func main() {
 			}
 			task, used, tripped = nil, false, false
 		}
+		before := originals(p)
+		var topics, made []string
+		known := map[string]bool{}
+		said := ""
 		sc := bufio.NewScanner(f)
 		sc.Buffer(nil, 256<<20)
 		any := false
@@ -102,8 +109,15 @@ func main() {
 				case l.Type == "user" && b.Type == "text" && !l.Meta && !l.Sidechain:
 					if in, ok := event("UserPromptSubmit", l, b, nil); ok && in.Kind == "prompt" {
 						begin()
-						task = append(task, core.Event{Kind: "prompt"})
+						ts := text.Topics(in.Prompt)
+						if len(in.Prompt) < 200 {
+							ts = append(ts, text.Topics(said)...)
+						}
+						topics = append(topics, ts...)
+						task = append(task, core.Event{Kind: "prompt", Topics: topics, Made: made})
 					}
+				case l.Type == "assistant" && b.Type == "text":
+					said = b.Text
 				case l.Type == "assistant" && b.Type == "tool_use":
 					in, ok := event("PreToolUse", l, b, nil)
 					if !ok {
@@ -112,6 +126,20 @@ func main() {
 					calls++
 					used, any = true, true
 					pending[b.ID] = b
+					targets(&in, before[b.ID])
+					// A file first seen as something the agent writes is taken to be its own.
+					in.Targets = slices.DeleteFunc(in.Targets, func(t core.Target) bool {
+						first := !known[t.Path] && !t.Deleted && in.Tool == "shell"
+						if first {
+							in.Made = append(in.Made, t.Path)
+						}
+						known[t.Path] = true
+						return first
+					})
+					if len(in.Made) > 0 {
+						made = append(made, in.Made...)
+						task = append(task, core.Event{Kind: "made", Made: in.Made})
+					}
 					if t := detect.Before(in, task, nil); t != nil {
 						task = append(task, core.Event{Kind: "trip", Trip: t})
 						kinds[t.Kind]++
@@ -155,6 +183,52 @@ func main() {
 	sort.Strings(names)
 	for _, k := range names {
 		fmt.Printf("  %s: %d\n", k, kinds[k])
+	}
+}
+
+// originals finds what each edited file held before the edit. Files that a call
+// created are missing from the result.
+func originals(path string) map[string]string {
+	out := map[string]string{}
+	b, _ := os.ReadFile(path)
+	for _, raw := range bytes.Split(b, []byte("\n")) {
+		var l line
+		var bs []block
+		var r struct {
+			Original *string `json:"originalFile"`
+		}
+		if json.Unmarshal(raw, &l) != nil || l.Type != "user" || json.Unmarshal(l.Message.Content, &bs) != nil ||
+			json.Unmarshal(l.Result, &r) != nil || r.Original == nil {
+			continue
+		}
+		for _, b := range bs {
+			out[b.For] = *r.Original
+		}
+	}
+	return out
+}
+
+// targets lists the files a call changes or creates.
+func targets(in *core.Input, original string) {
+	if in.Tool == "edit" {
+		if in.Old == "" && original == "" {
+			in.Made = []string{in.File}
+			return
+		}
+		if in.Old == "" {
+			in.Old = original
+		}
+		in.Targets = []core.Target{{Path: in.File}}
+		return
+	}
+	if in.Tool == "shell" {
+		for _, t := range text.Targets(in.Command) {
+			p := t.Path
+			if !filepath.IsAbs(p) {
+				p = filepath.Join(in.Dir, p)
+			}
+			in.Targets = append(in.Targets, core.Target{Path: p, Deleted: t.Deleted})
+		}
 	}
 }
 

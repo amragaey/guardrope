@@ -28,6 +28,7 @@ func Describe(in core.Input) core.Event {
 		}
 		e.Command, e.Check, e.Label = text.Hash(in.Command), text.Hash(check), text.Short(in.Command, 120)
 		e.Changed = text.Writes(in.Command)
+		e.Tests = isCheck && text.RunsTests(check)
 		e.Failed = in.Failed || (isCheck && text.ReportsFailure(in.Output))
 		if e.Failed {
 			e.Error, e.Excerpt = text.Error(in.Output)
@@ -53,6 +54,10 @@ func Before(in core.Input, task []core.Event, allowed map[string]bool) *core.Tri
 		return level(task, core.Trip{Kind: "protected", Key: "guardrope-command",
 			Reason: "The agent tried to change Guardrope's own decisions.",
 			Advice: "Only the developer may run this Guardrope command. Continue the task without it."})
+	}
+
+	if t := guards(in, task, allowed); t != nil {
+		return t
 	}
 
 	var last retry
