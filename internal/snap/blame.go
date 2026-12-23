@@ -78,11 +78,7 @@ func attribute(e Entry, log []Entry, gap bool, root string) func(path string) st
 // touches reports whether a call names the file.
 func touches(o Entry, path, root string) bool {
 	if o.Tool == "edit" {
-		f := o.File
-		if d, err := filepath.EvalSymlinks(filepath.Dir(f)); err == nil {
-			f = filepath.Join(d, filepath.Base(f))
-		}
-		return f == filepath.Join(root, path)
+		return (&Store{Root: root}).inside(o.File) == path
 	}
 	name := filepath.Base(path)
 	return len(name) >= 4 && strings.Contains(o.Command, name)

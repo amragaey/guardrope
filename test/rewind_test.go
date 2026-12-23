@@ -315,6 +315,20 @@ func TestHandEditDuringALongCommandIsNotReverted(t *testing.T) {
 	r.want("b.txt", "b\n")
 }
 
+func TestHandEditDuringAnAgentEditIsYours(t *testing.T) {
+	r := repo(t)
+	r.prompt("go")
+	r.testsPass()
+	r.does("Write", map[string]any{"file_path": r.path("b.txt")}, "", func() {
+		r.put("b.txt", "agent\n")
+		r.put("mine.txt", "saved at the same moment\n")
+	})
+	r.does("Write", map[string]any{"file_path": filepath.Join(t.TempDir(), "elsewhere.txt")}, "", nil)
+	r.cli("rewind", "--yes")
+	r.want("b.txt", "b\n")
+	r.want("mine.txt", "saved at the same moment\n")
+}
+
 func TestFileChangedAfterThePreviewIsSkipped(t *testing.T) {
 	r := repo(t)
 	r.prompt("go")

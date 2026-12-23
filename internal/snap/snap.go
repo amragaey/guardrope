@@ -182,7 +182,7 @@ func (s *Store) Prepare(ctx context.Context, quick bool) error {
 	} else if quick {
 		return ErrNotReady
 	}
-	if _, _, err := s.capture(ctx); err != nil {
+	if _, _, err := s.capture(ctx, ""); err != nil {
 		return err
 	}
 	return os.WriteFile(filepath.Join(s.dir, "ready"), nil, 0o600)
@@ -285,13 +285,18 @@ func (s *Store) attrs(ctx context.Context, list []byte) ([]string, error) {
 }
 
 // capture brings our index up to date with the disk and returns the snapshot.
-// skipped lists what could not be recorded.
-func (s *Store) capture(ctx context.Context) (tree string, skipped []string, err error) {
+// skipped lists what could not be recorded. With only set, just that file is
+// checked, which is much faster in a large project.
+func (s *Store) capture(ctx context.Context, only string) (tree string, skipped []string, err error) {
 	locks, _ := filepath.Glob(filepath.Join(s.gitDir(), "*.lock"))
 	for _, l := range locks { // we hold the store lock, so these are left from a killed run
 		_ = os.Remove(l)
 	}
-	b, err := s.git(ctx, nil, "ls-files", "-z", "-o", "-m", "-d", "--exclude-standard")
+	args := []string{"--literal-pathspecs", "ls-files", "-z", "-o", "-m", "-d", "--exclude-standard"}
+	if only != "" {
+		args = append(args, "--", only)
+	}
+	b, err := s.git(ctx, nil, args...)
 	if err != nil {
 		return "", nil, err
 	}
@@ -336,6 +341,24 @@ func (s *Store) capture(ctx context.Context) (tree string, skipped []string, err
 	}
 	t, err := s.git(ctx, nil, "write-tree")
 	return strings.TrimSpace(string(t)), skipped, err
+}
+
+// inside returns a file's path within the project, or "" when it is elsewhere.
+func (s *Store) inside(file string) string {
+	if d, err := filepath.EvalSymlinks(filepath.Dir(file)); err == nil {
+		file = filepath.Join(d, filepath.Base(file))
+	}
+	rel, err := filepath.Rel(s.Root, file)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, "../") {
+		return ""
+	}
+	return rel
+}
+
+// unchanged records the end of a call that touched nothing in this project.
+func (s *Store) unchanged(e Entry, log []Entry) (Entry, []Entry, error) {
+	e, err := s.Record(e)
+	return e, append(log, e), err
 }
 
 // behindLink reports whether a folder is, or lies inside, a symlink.
@@ -391,7 +414,14 @@ func (s *Store) Take(ctx context.Context, e Entry, rewound ...string) (Entry, []
 	if err != nil {
 		return e, nil, err
 	}
-	if e.Tree, e.Skipped, err = s.capture(ctx); err != nil {
+	only := ""
+	if e.Kind == "close" && e.Tool == "edit" {
+		// Anything else that changed meanwhile is found by the next full snapshot.
+		if only = s.inside(e.File); only == "" {
+			return s.unchanged(e, log)
+		}
+	}
+	if e.Tree, e.Skipped, err = s.capture(ctx, only); err != nil {
 		return e, log, err
 	}
 	last, gap := "", false
