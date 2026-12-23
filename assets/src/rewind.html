@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>.t{background:var(--panel);border-radius:8px;padding:20px 24px;margin-top:22px;font:400 15.5px/1.62 "IBM Plex Mono",monospace;white-space:pre}.c{color:var(--soft)}.o{color:var(--rope);font-weight:600}.y{color:var(--fleck)}.cols{display:grid;grid-template-columns:1fr;gap:0}p{margin-top:16px}</style>
+<div class="card" id="shot"><h2>The agent broke the fix and deleted the test. You were taking notes.</h2>
+<div class="t"><span class="c">$</span> guardrope rewind --yes
+<span class="c">Going back to the last good state: 1 passing in `npm test` at 23:53 on 23 Dec.</span>
+
+<span class="o">Restore</span>
+  src/sum.js
+  src/sum.test.js
+<span class="o">Remove (created by the agent)</span>
+  junk.txt
+  src/other.test.js
+<span class="y">Leave alone: your changes</span>
+  NOTES.md
+  mine.txt
+
+Changed 4 file(s). To undo: guardrope rewind --undo</div>
+<p class="soft small">From a live Claude Code session. The damage was done with <span class="mono">sed -i</span> and <span class="mono">rm</span>, which Claude Code’s own rewind doesn’t track. One line of output left out. Without <span class="mono">--yes</span> it asks first.</p></div>

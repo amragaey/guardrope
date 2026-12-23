@@ -1,0 +1,10 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=block");
+:root{--ground:#0C3944;--panel:#082B34;--line:#2A5964;--chalk:#F4F1E6;--soft:#A9C2C3;--rope:#FF7A2F;--fleck:#FFD24A}
+*{box-sizing:border-box;margin:0}
+html,body{background:transparent}
+body{width:880px;color:var(--chalk);font:500 17px/1.45 Barlow,sans-serif}
+.card{background:var(--ground);border-radius:14px;overflow:hidden;position:relative;padding:40px 44px}
+h1{font:700 56px/1 "Barlow Condensed",sans-serif;letter-spacing:-.005em;text-wrap:balance}
+h2{font:700 42px/1.04 "Barlow Condensed",sans-serif;text-wrap:balance}
+.soft{color:var(--soft)} .small{font-size:14.5px;line-height:1.45}
+.mono{font-family:"IBM Plex Mono",monospace}

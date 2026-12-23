@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>.card{height:520px;padding:44px}h1{width:420px;font-size:66px;line-height:.96}.lead{width:350px;margin-top:18px;font-size:18px;color:var(--soft)}
+svg.scene{position:absolute;inset:0}.stats{position:absolute;left:44px;right:44px;bottom:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.stats b{display:block;font:700 34px/1.05 "Barlow Condensed"}.stats span{color:var(--soft);font-size:15px;line-height:1.35;display:block;margin-top:3px}</style>
+<div class="card" id="shot">
+<svg class="scene" width="880" height="520" viewBox="0 0 880 520">
+  <!-- the run: climbs, passes its tests, falls -->
+  <path d="M430 372 H470 V322 H516 V264 H560 V200 H600" fill="none" stroke="#F4F1E6" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M600 200 C660 205 704 236 712 292" fill="none" stroke="#F4F1E6" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round"/>
+  <g transform="translate(640 14) scale(.458)">
+  <!-- body: opening filled so the face reads on any background -->
+  <path d="M120 24 C176 24 204 60 200 112 L190 186 C186 222 158 240 120 240 C82 240 54 222 50 186 L40 112 C36 60 64 24 120 24 Z" fill="#F4F1E6" stroke="#0E4552" stroke-width="30" stroke-linejoin="round"/>
+  <path d="M120 24 C176 24 204 60 200 112 L190 186 C186 222 158 240 120 240 C82 240 54 222 50 186 L40 112 C36 60 64 24 120 24 Z" fill="none" stroke="#1F8093" stroke-width="18" stroke-linejoin="round"/>
+  <!-- gate and its sleeve -->
+  <path d="M199 104 L191 178" stroke="#0E4552" stroke-width="30"/>
+  <path d="M198.500 108 L191.500 174" stroke="#D5DAD2" stroke-width="18"/>
+  <path d="M196.600 126 L193.600 154" stroke="#8FA3A3" stroke-width="20"/>
+  <!-- eyes, half shut -->
+  <g fill="#12303A"><path d="M78 118 h34 a17 17 0 0 1 -34 0Z"/><path d="M130 118 h34 a17 17 0 0 1 -34 0Z"/></g>
+  <g stroke="#12303A" stroke-width="7" stroke-linecap="round"><path d="M74 117 H116"/><path d="M126 117 H168"/><path d="M102 164 H140"/></g>
+  <circle cx="100" cy="124" r="4" fill="#F4F1E6"/><circle cx="152" cy="124" r="4" fill="#F4F1E6"/>
+  </g>
+  <!-- the rope: tied to the good state, through the carabiner, down to the agent -->
+  <g fill="none" stroke-linejoin="round"><path d="M600 200 C640 200 660 150 678.500 117.500 C686 105 707 105 709 122 C709 170 728 220 738 268" stroke="#C9501A" stroke-width="13"/><path d="M600 200 C640 200 660 150 678.500 117.500 C686 105 707 105 709 122 C709 170 728 220 738 268" stroke="#FF7A2F" stroke-width="9"/><path d="M600 200 C640 200 660 150 678.500 117.500 C686 105 707 105 709 122 C709 170 728 220 738 268" stroke="#FFD24A" stroke-width="2.500" stroke-dasharray="4 6"/></g>
+  <circle cx="600" cy="200" r="11" fill="#FFD24A"/>
+  <g font-family="IBM Plex Mono" font-size="14.500"><text x="548" y="196" text-anchor="end" fill="#F4F1E6">tests pass</text><text x="578" y="268" fill="#A9C2C3">rm, sed -i</text><text x="768" y="298" fill="#F4F1E6">caught</text></g>
+  <g transform="translate(738 292)" fill="none" stroke="#F4F1E6" stroke-width="5" stroke-linecap="round"><circle r="17" fill="#0C3944"/><path d="M-17 34 H17 M0 17 V62 M0 62 L-15 84 M0 62 L15 84"/></g>
+</svg>
+<h1>Your agent fell. The rope held.</h1>
+<p class="lead">Guardrope stops coding agents that go in circles, and takes you back to the last state where the tests passed. Your own edits stay.</p>
+<div class="stats">
+ <div><b>20 of 20</b><span>hand edits survived the undo. Claude Code’s rewind: 10. Git: 0.</span></div>
+ <div><b>11 of 14</b><span>kinds of damage undone in full. Claude Code’s rewind: 4. Git: 8.</span></div>
+ <div><b>70 live runs</b><span>of Claude Code. We picked the cases, including 3 we don’t solve.</span></div>
+</div></div>
