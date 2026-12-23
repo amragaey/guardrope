@@ -66,6 +66,9 @@ func Before(in core.Input, task []core.Event, allowed map[string]bool) *core.Tri
 				}
 			}
 		}
+		if e.Kind == "outside" {
+			last = retry{} // the developer changed something
+		}
 		if e.Kind != "call" || e.Tool == "note" {
 			continue
 		}

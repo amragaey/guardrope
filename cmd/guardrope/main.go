@@ -28,6 +28,14 @@ const usage = `guardrope watches Claude Code and blocks steps that are going wro
   guardrope status                 show whether the hooks are installed here
   guardrope report [--all]         list trips in this project, or everywhere
   guardrope allow <id>             permit what a trip blocked, for that session
+
+  guardrope rewind                 preview, then return to the last state whose tests passed
+      --start                      return to the start of the task instead
+      --to <id>                    return to a point listed by "guardrope snapshots"
+      --undo                       undo the last rewind
+      --dry-run, --yes             only preview, or skip the question
+      --include-unclear            also restore files when it's unclear who changed them
+  guardrope snapshots              list the points you can return to
 `
 
 func main() {
@@ -40,7 +48,18 @@ func main() {
 		hook()
 		return
 	}
-	if err := command(args[0], args[1:]); err != nil {
+	var err error
+	switch args[0] {
+	case "rewind":
+		err = rewindCommand(args[1:])
+	case "snapshots":
+		err = snapshotsCommand()
+	case "prepare": // started in the background by a hook
+		err = prepareCommand(args[1:])
+	default:
+		err = command(args[0], args[1:])
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "guardrope:", err)
 		os.Exit(1)
 	}
@@ -98,13 +117,22 @@ func handle(st *store.Store, in core.Input) ([]byte, error) {
 	}
 	switch in.Kind {
 	case "prompt":
+		record(st, in)
 		return nil, st.Append(in.Session, core.Event{Kind: "prompt", Project: in.Project})
+	case "batch":
+		record(st, in)
 	case "after":
+		record(st, in)
 		if in.Ignore {
 			return nil, nil
 		}
 		return nil, st.Append(in.Session, detect.Describe(in))
 	case "before":
+		if record(st, in) {
+			if err := st.Append(in.Session, core.Event{Kind: "outside"}); err != nil {
+				return nil, err
+			}
+		}
 		task, err := st.Task(in.Session)
 		if err != nil {
 			return nil, err
@@ -143,7 +171,7 @@ func handle(st *store.Store, in core.Input) ([]byte, error) {
 		for _, t := range trips {
 			fmt.Fprintf(&b, "\n  %s  %s: %s", t.ID, t.Kind, t.Reason)
 		}
-		b.WriteString("\nDetails: guardrope report. To permit one: guardrope allow <id>")
+		b.WriteString("\nDetails: guardrope report. To permit one: guardrope allow <id>. To go back to the last good state: guardrope rewind")
 		return claude.Message(b.String()), nil
 	}
 	return nil, nil
