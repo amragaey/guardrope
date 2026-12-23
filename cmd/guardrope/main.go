@@ -1,0 +1,299 @@
+// Command guardrope watches a coding agent and blocks steps that are going wrong.
+package main
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
+	"time"
+
+	"guardrope/internal/claude"
+	"guardrope/internal/core"
+	"guardrope/internal/detect"
+	"guardrope/internal/install"
+	"guardrope/internal/store"
+	"guardrope/internal/text"
+)
+
+const usage = `guardrope watches Claude Code and blocks steps that are going wrong.
+
+  guardrope install [--global]     add the hooks to this project, or to every project
+  guardrope uninstall [--global]   remove them again
+  guardrope status                 show whether the hooks are installed here
+  guardrope report [--all]         list trips in this project, or everywhere
+  guardrope allow <id>             permit what a trip blocked, for that session
+`
+
+func main() {
+	args := os.Args[1:]
+	if len(args) == 0 {
+		fmt.Print(usage)
+		return
+	}
+	if args[0] == "hook" {
+		hook()
+		return
+	}
+	if err := command(args[0], args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "guardrope:", err)
+		os.Exit(1)
+	}
+}
+
+// hook handles one event. Whatever goes wrong here, the agent carries on:
+// it prints nothing, exits 0 and records the error.
+func hook() {
+	st, err := store.Open()
+	if err != nil {
+		return
+	}
+	var session atomic.Value
+	session.Store("")
+	defer func() {
+		if r := recover(); r != nil {
+			st.LogError(session.Load().(string), r)
+		}
+	}()
+	time.AfterFunc(2*time.Second, func() {
+		st.LogError(session.Load().(string), "gave up after 2 seconds")
+		os.Exit(0)
+	})
+	raw, err := io.ReadAll(os.Stdin)
+	if err != nil {
+		st.LogError("", err)
+		return
+	}
+	in, ok, err := claude.Parse(raw)
+	if err != nil {
+		st.LogError("", err)
+		return
+	}
+	if !ok {
+		return
+	}
+	session.Store(in.Session)
+	out, err := handle(st, in)
+	if err != nil {
+		st.LogError(in.Session, err)
+	}
+	os.Stdout.Write(out)
+}
+
+func handle(st *store.Store, in core.Input) ([]byte, error) {
+	if os.Getenv("GUARDROPE_TEST_CRASH") != "" {
+		panic("test crash")
+	}
+	if n := st.Errors(in.Session); n >= store.MaxErrors {
+		if in.Kind == "end" && !st.ToldOff(in.Session) {
+			st.LogError(in.Session, store.OffNote)
+			return claude.Message("Guardrope hit repeated internal errors and is off for this session. See " + filepath.Join(st.Dir(), "errors")), nil
+		}
+		return nil, nil
+	}
+	switch in.Kind {
+	case "prompt":
+		return nil, st.Append(in.Session, core.Event{Kind: "prompt", Project: in.Project})
+	case "after":
+		if in.Ignore {
+			return nil, nil
+		}
+		return nil, st.Append(in.Session, detect.Describe(in))
+	case "before":
+		task, err := st.Task(in.Session)
+		if err != nil {
+			return nil, err
+		}
+		trip := detect.Before(in, task, st.Allowed(in.Session))
+		if trip == nil {
+			return nil, nil
+		}
+		var id [3]byte
+		if _, err := rand.Read(id[:]); err != nil {
+			return nil, err
+		}
+		trip.ID = hex.EncodeToString(id[:])
+		label := in.Command
+		if label == "" {
+			label = in.File
+		}
+		if err := st.Append(in.Session, core.Event{Kind: "trip", Agent: in.Agent, Project: in.Project, Label: text.Short(label, 120), Trip: trip}); err != nil {
+			return nil, err // an unlogged trip could not be allowed or escalated
+		}
+		return claude.Deny(*trip), nil
+	case "end":
+		task, err := st.Task(in.Session)
+		if err != nil {
+			return nil, err
+		}
+		trips := detect.Unreported(task)
+		if len(trips) == 0 {
+			return nil, nil
+		}
+		if err := st.Append(in.Session, core.Event{Kind: "summary"}); err != nil {
+			return nil, err
+		}
+		var b strings.Builder
+		fmt.Fprintf(&b, "Guardrope blocked %d step(s) in this task:", len(trips))
+		for _, t := range trips {
+			fmt.Fprintf(&b, "\n  %s  %s: %s", t.ID, t.Kind, t.Reason)
+		}
+		b.WriteString("\nDetails: guardrope report. To permit one: guardrope allow <id>")
+		return claude.Message(b.String()), nil
+	}
+	return nil, nil
+}
+
+func command(name string, args []string) error {
+	flag := func(f string) bool {
+		for _, a := range args {
+			if a == f {
+				return true
+			}
+		}
+		return false
+	}
+	for _, a := range args {
+		if strings.HasPrefix(a, "-") && a != "--global" && a != "--all" {
+			return fmt.Errorf("unknown option %s", a)
+		}
+	}
+	st, err := store.Open()
+	if err != nil {
+		return err
+	}
+	project, err := projectRoot()
+	if err != nil {
+		return err
+	}
+	settings := filepath.Join(project, ".claude", "settings.local.json")
+	where := "this project"
+	if flag("--global") {
+		dir := os.Getenv("CLAUDE_CONFIG_DIR")
+		if dir == "" {
+			home, err := os.UserHomeDir()
+			if err != nil {
+				return err
+			}
+			dir = filepath.Join(home, ".claude")
+		}
+		settings, where = filepath.Join(dir, "settings.json"), "every project"
+	}
+
+	switch name {
+	case "install":
+		exe, err := os.Executable()
+		if err != nil {
+			return err
+		}
+		if exe, err = filepath.EvalSymlinks(exe); err != nil {
+			return err
+		}
+		if filepath.Base(exe) != "guardrope" {
+			return errors.New("the program must be named guardrope, so that uninstall can recognise its hooks")
+		}
+		if err := install.Install(st.Dir(), settings, exe, claude.Events); err != nil {
+			return err
+		}
+		fmt.Printf("Guardrope now watches %s.\nHooks added to %s\n", where, settings)
+	case "uninstall":
+		found, exact, err := install.Uninstall(st.Dir(), settings)
+		if err != nil {
+			return err
+		}
+		switch {
+		case !found:
+			fmt.Println("Nothing to remove from", settings)
+		case exact:
+			fmt.Println("Removed. The settings are exactly as they were before installation.")
+		default:
+			fmt.Println("Removed Guardrope's hooks. The file had changed since installation, so your later edits were kept.")
+		}
+	case "status":
+		if n := install.Installed(settings); n >= len(claude.Events) {
+			fmt.Println("Installed for", where)
+		} else {
+			fmt.Printf("Not installed for %s (%d of %d hooks found in %s)\n", where, n, len(claude.Events), settings)
+		}
+	case "report":
+		trips, err := st.Trips()
+		if err != nil {
+			return err
+		}
+		shown := 0
+		for _, e := range trips {
+			if !flag("--all") && !samePath(e.Project, project) {
+				continue
+			}
+			shown++
+			state := ""
+			if a := st.Allowed(e.Session); a[e.Trip.ID] {
+				state = "  [allowed]"
+			}
+			fmt.Printf("%s  %s  %s%s\n    %s\n    Blocked: %s\n", e.Time.Local().Format("2006-01-02 15:04"), e.Trip.ID, e.Trip.Kind, state, e.Trip.Reason, e.Label)
+		}
+		if shown == 0 {
+			fmt.Println("No trips recorded.")
+		}
+	case "allow":
+		if len(args) != 1 {
+			return errors.New("usage: guardrope allow <id>")
+		}
+		trips, err := st.Trips()
+		if err != nil {
+			return err
+		}
+		for _, e := range trips {
+			if e.Trip.ID != args[0] {
+				continue
+			}
+			if e.Trip.Kind == "protected" {
+				return errors.New("this trip protects Guardrope itself and can't be allowed")
+			}
+			if err := st.Allow(e.Session, e.Trip.Key, e.Trip.ID); err != nil {
+				return err
+			}
+			fmt.Println("Allowed for that session:", e.Label)
+			return nil
+		}
+		return fmt.Errorf("no trip with id %s", args[0])
+	case "help", "-h", "--help":
+		fmt.Print(usage)
+	default:
+		return fmt.Errorf("unknown command %q\n\n%s", name, usage)
+	}
+	return nil
+}
+
+// samePath compares folders after following symlinks, such as /tmp on macOS.
+func samePath(a, b string) bool {
+	if r, err := filepath.EvalSymlinks(a); err == nil {
+		a = r
+	}
+	if r, err := filepath.EvalSymlinks(b); err == nil {
+		b = r
+	}
+	return a == b
+}
+
+// projectRoot is the nearest folder holding .git or .claude, else the current one.
+func projectRoot() (string, error) {
+	cwd, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	home, _ := os.UserHomeDir()
+	for d := cwd; d != filepath.Dir(d) && d != home; d = filepath.Dir(d) {
+		for _, m := range []string{".git", ".claude"} {
+			if _, err := os.Stat(filepath.Join(d, m)); err == nil {
+				return d, nil
+			}
+		}
+	}
+	return cwd, nil
+}
