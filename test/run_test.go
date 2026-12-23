@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 var bin string
@@ -36,9 +37,30 @@ type run struct {
 	env           []string
 }
 
+func newRun(t *testing.T) *run {
+	r := &run{t: t, home: t.TempDir(), project: t.TempDir()}
+	t.Cleanup(r.settle) // runs before the folders are deleted
+	return r
+}
+
+// settle waits for a first snapshot being taken in the background.
+func (r *run) settle() {
+	for end := time.Now().Add(10 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+		dirs, _ := filepath.Glob(filepath.Join(r.home, "snapshots", "*"))
+		ready, _ := filepath.Glob(filepath.Join(r.home, "snapshots", "*", "ready"))
+		if len(dirs) == len(ready) {
+			if len(dirs) > 0 {
+				time.Sleep(50 * time.Millisecond) // the log line follows the marker
+			}
+			return
+		}
+	}
+	r.t.Error("the first snapshot never finished")
+}
+
 func start(t *testing.T) *run {
 	t.Parallel()
-	r := &run{t: t, home: t.TempDir(), project: t.TempDir()}
+	r := newRun(t)
 	r.prompt("Fix the failing test")
 	return r
 }
@@ -445,7 +467,7 @@ func TestAgentCannotOverrideGuardrope(t *testing.T) {
 			t.Errorf("%q must be blocked", c)
 		}
 	}
-	r2 := &run{t: t, home: t.TempDir(), project: t.TempDir()}
+	r2 := newRun(t)
 	r2.quiet(r2.bash("guardrope report", 0, ""))
 	r2.quiet(r2.bash("grep 'guardrope allow' README.md", 0, ""))
 }

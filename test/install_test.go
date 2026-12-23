@@ -11,7 +11,7 @@ import (
 const existing = "{\n    \"permissions\": {\"allow\": [\"Bash(npm test && echo ok)\"]},\n  \"model\":\"opus\",\n\t\"hooks\": {\"PreToolUse\": [{\"matcher\": \"Bash\", \"hooks\": [{\"type\": \"command\", \"command\": \"./mine.sh <in >out\"}]}],\n  \"SessionStart\": []},\n \"big\": 12345678901234567890, \"u\": \"\\u00e9\" }"
 
 func settings(t *testing.T, content string) (*run, string) {
-	r := &run{t: t, home: t.TempDir(), project: t.TempDir()}
+	r := newRun(t)
 	p := filepath.Join(r.project, ".claude", "settings.local.json")
 	if content != "" {
 		os.MkdirAll(filepath.Dir(p), 0o755)
@@ -44,7 +44,7 @@ func TestInstallKeepsAndUninstallRestoresExactly(t *testing.T) {
 		t.Error("status")
 	}
 	r.cli("install") // twice must not duplicate
-	if n := strings.Count(get(t, p), bin); n != 5 {
+	if n := strings.Count(get(t, p), bin); n != 6 {
 		t.Errorf("%d hooks after installing twice", n)
 	}
 	r.cli("uninstall")
