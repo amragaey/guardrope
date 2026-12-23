@@ -5,8 +5,8 @@ package detect
 import (
 	"fmt"
 
-	"guardrope/internal/core"
-	"guardrope/internal/text"
+	"github.com/amragaey/guardrope/internal/core"
+	"github.com/amragaey/guardrope/internal/text"
 )
 
 // Starting thresholds.

@@ -13,13 +13,16 @@ import (
 	"sync/atomic"
 	"time"
 
-	"guardrope/internal/claude"
-	"guardrope/internal/core"
-	"guardrope/internal/detect"
-	"guardrope/internal/install"
-	"guardrope/internal/store"
-	"guardrope/internal/text"
+	"github.com/amragaey/guardrope/internal/claude"
+	"github.com/amragaey/guardrope/internal/core"
+	"github.com/amragaey/guardrope/internal/detect"
+	"github.com/amragaey/guardrope/internal/install"
+	"github.com/amragaey/guardrope/internal/store"
+	"github.com/amragaey/guardrope/internal/text"
 )
+
+// version is set by the release build.
+var version = "dev"
 
 const usage = `guardrope watches Claude Code and blocks steps that are going wrong.
 
@@ -290,6 +293,8 @@ func command(name string, args []string) error {
 			return nil
 		}
 		return fmt.Errorf("no trip with id %s", args[0])
+	case "version", "--version":
+		fmt.Println("guardrope", version)
 	case "help", "-h", "--help":
 		fmt.Print(usage)
 	default:

@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"guardrope/internal/core"
+	"github.com/amragaey/guardrope/internal/core"
 )
 
 // MaxErrors is how many internal errors a session may have before Guardrope

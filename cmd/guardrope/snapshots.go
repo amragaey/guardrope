@@ -13,11 +13,11 @@ import (
 	"syscall"
 	"time"
 
-	"guardrope/internal/core"
-	"guardrope/internal/rewind"
-	"guardrope/internal/snap"
-	"guardrope/internal/store"
-	"guardrope/internal/text"
+	"github.com/amragaey/guardrope/internal/core"
+	"github.com/amragaey/guardrope/internal/rewind"
+	"github.com/amragaey/guardrope/internal/snap"
+	"github.com/amragaey/guardrope/internal/store"
+	"github.com/amragaey/guardrope/internal/text"
 )
 
 // Time limits. A missed snapshot is recorded as a gap, never guessed at.

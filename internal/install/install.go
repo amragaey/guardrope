@@ -12,7 +12,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"guardrope/internal/text"
+	"github.com/amragaey/guardrope/internal/text"
 )
 
 // receipt remembers what the file looked like before installation.

@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"guardrope/internal/core"
+	"github.com/amragaey/guardrope/internal/core"
 )
 
 type payload struct {

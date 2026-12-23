@@ -13,7 +13,7 @@ import (
 	"strings"
 	"syscall"
 
-	"guardrope/internal/snap"
+	"github.com/amragaey/guardrope/internal/snap"
 )
 
 // What will happen to a file.

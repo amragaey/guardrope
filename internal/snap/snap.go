@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"time"
 
-	"guardrope/internal/text"
+	"github.com/amragaey/guardrope/internal/text"
 )
 
 // MaxFile is the largest untracked file worth copying.

@@ -1,3 +1,4 @@
 .toolchain/
 /bin/
 .DS_Store
+/dist/
