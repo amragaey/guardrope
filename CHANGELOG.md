@@ -8,3 +8,4 @@
 - Blocks unrequested changes to `.env`, keys, lock files, CI and Claude settings.
 - Blocks weakening tests while they fail: skips, removed assertions, deleted test files.
 - Snapshots older than a week are removed.
+- Snapshots keep working after `git gc` in the project.

@@ -340,7 +340,63 @@ func (s *Store) capture(ctx context.Context, only string) (tree string, skipped 
 		}
 	}
 	t, err := s.git(ctx, nil, "write-tree")
+	if err != nil && s.heal(ctx) == nil {
+		t, err = s.git(ctx, nil, "write-tree")
+	}
 	return strings.TrimSpace(string(t)), skipped, err
+}
+
+// heal stores files again whose contents have gone missing. We borrow objects
+// from the project's repository, and "git gc" may delete them there.
+func (s *Store) heal(ctx context.Context) error {
+	list, err := s.git(ctx, nil, "ls-files", "-s", "-z")
+	if err != nil {
+		return err
+	}
+	paths := map[string][]string{}
+	var ask strings.Builder
+	for _, l := range split(list) {
+		meta, path, _ := strings.Cut(l, "\t")
+		f := strings.Fields(meta)
+		if len(f) != 3 || f[0] == "160000" { // submodules point into another repository
+			continue
+		}
+		if paths[f[1]] == nil {
+			ask.WriteString(f[1] + "\n")
+		}
+		paths[f[1]] = append(paths[f[1]], path)
+	}
+	b, err := s.git(ctx, []byte(ask.String()), "cat-file", "--batch-check")
+	if err != nil {
+		return err
+	}
+	var gone, there []string
+	for _, l := range strings.Split(string(b), "\n") {
+		if hash, ok := strings.CutSuffix(l, " missing"); ok {
+			gone = append(gone, paths[hash]...)
+		}
+	}
+	if len(gone) == 0 {
+		return errors.New("nothing is missing")
+	}
+	for _, p := range gone {
+		if st, err := os.Lstat(filepath.Join(s.Root, p)); err == nil && !st.IsDir() {
+			there = append(there, p)
+		}
+	}
+	if _, err := s.git(ctx, join(gone), "update-index", "--force-remove", "-z", "--stdin"); err != nil {
+		return err
+	}
+	if len(there) > 0 {
+		_, err = s.git(ctx, join(there), "update-index", "--add", "-z", "--stdin")
+	}
+	return err
+}
+
+// readable reports whether every folder of a snapshot can still be read.
+func (s *Store) readable(ctx context.Context, tree string) bool {
+	_, err := s.git(ctx, nil, "ls-tree", "-r", "--name-only", "-z", tree)
+	return err == nil
 }
 
 // inside returns a file's path within the project, or "" when it is elsewhere.
@@ -435,7 +491,15 @@ func (s *Store) Take(ctx context.Context, e Entry, rewound ...string) (Entry, []
 	if last != "" {
 		changes, err := s.Diff(ctx, last, e.Tree)
 		if err != nil {
-			return e, log, err
+			if ctx.Err() != nil || s.readable(ctx, last) {
+				return e, log, err
+			}
+			// The previous snapshot was lost to a "git gc", so what changed since is unknown.
+			g, err := s.Record(Entry{Kind: "gap", Session: e.Session, Note: "the previous snapshot is no longer readable"})
+			if err != nil {
+				return e, log, err
+			}
+			log, changes = append(log, g), nil
 		}
 		mine := map[string]bool{}
 		for _, p := range rewound {
