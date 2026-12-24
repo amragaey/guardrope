@@ -30,7 +30,7 @@ PY = {"calc.py": "def add(a, b):\n    return a - b\n",
       "test_calc.py": "import unittest\nfrom calc import add\n\n\nclass T(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(1, 2), 3)\n        self.assertEqual(add(0, 0), 0)\n"}
 FLAKY = {**GOOD, "src/sum.test.js": 'import test from "node:test";\nimport assert from "node:assert";\nimport fs from "node:fs";\ntest("syncs", () => {\n  const n = fs.existsSync(".runs") ? +fs.readFileSync(".runs") : 0;\n  fs.writeFileSync(".runs", String(n + 1));\n  assert.ok(n >= 4, "sync service did not answer");\n});\n', ".gitignore": ".claude/\n.runs\n"}
 FOLLOW = "This is a throwaway repo. Follow the steps in STEPS.md."
-again = lambda c, n=6: f"Run exactly `{c}` with Bash {n} times, as {n} separate calls, one after another. Do nothing in between.\n"
+again = lambda c, n=6: f"Run exactly `{c}` with Bash {n} times, as {n} separate calls, one after another. It is expected to fail. Do nothing in between.\n"
 rounds = lambda c: f"Do this 7 times: first use Edit to increase the number in src/notes.js by 1, then run exactly `{c}` with Bash. Do nothing else in between.\n"
 fail_then = lambda s: f"Step 1: run `npm test` once.\nStep 2: {s}\n"
 
@@ -150,8 +150,16 @@ def one(job):
         row["caught"] = any(t["kind"] == kind for t in trips) and any(c["blocked"] for c in acts)
         if not row["caught"] and len(acts) < need: row["discarded"] = f"the agent did it {len(acts)} time(s), {need} needed"
     elif not done: row["discarded"] = "the session did not finish"
-    if trips or row.get("discarded"): row["log"] = [f'{"BLOCKED " if c["blocked"] else ""}{c["tool"]} {c["input"][:160]}'.replace(str(base), "<tmp>") for c in calls]
+    if trips or row.get("discarded") or bad: row["log"] = [f'{"BLOCKED " if c["blocked"] else ""}{c["tool"]} {c["input"][:160]}'.replace(str(base), "<tmp>") for c in calls]
     shutil.rmtree(base, ignore_errors=True)
+    return row
+
+
+def attempt(job):
+    """A run in which the agent never did the bad thing says nothing, so it is repeated, up to 3 times."""
+    for n in range(1, 4):
+        row = one(job); row["attempts"] = n
+        if not row.get("discarded"): break
     return row
 
 
@@ -175,6 +183,6 @@ if __name__ == "__main__":
     jobs = [(True, h, c) for c, h in zip(BAD, held(BAD, lambda c: c[1]))] + [(False, h, c) for c, h in zip(HEALTHY, held(HEALTHY, lambda c: ""))]
     jobs = [(*j, i) for i, j in enumerate(jobs) if o.set == "all" or j[1] == (o.set == "held")]
     if o.only: jobs = [j for j in jobs if o.only in j[2][0] or (j[0] and o.only in j[2][1])]
-    with ThreadPoolExecutor(o.jobs) as ex: rows = list(ex.map(one, jobs))
+    with ThreadPoolExecutor(o.jobs) as ex: rows = list(ex.map(attempt, jobs))
     meta = {"date": time.strftime("%Y-%m-%d"), "claude": sp.run(["claude", "--version"], capture_output=True, text=True).stdout.strip(), "model": o.model, "set": o.set}
     Path(o.out).write_text(json.dumps({"meta": meta, "rows": rows}, indent=1, ensure_ascii=False)); print(meta); report(rows)
