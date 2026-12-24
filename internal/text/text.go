@@ -92,7 +92,7 @@ var (
 		`(?:bundle\s+exec\s+)?(?:rspec|rake\s+test)\b|(?:\./vendor/bin/)?phpunit\b)`)
 	redirect = regexp.MustCompile(`\s*(?:\d|&)?>{1,2}\s*(?:&\d|\S+)`)
 	failText = regexp.MustCompile(`(?m)\b[1-9]\d* (?:failed|failing|failures?|errors?)\b|\bFAILED\b|^\s*(?:--- )?FAIL\b|` +
-		`^(?:#|ℹ) fail [1-9]|Traceback \(most recent|npm (?:ERR!|error)|error TS\d+|^error(?:\[E\d+\])?:|BUILD FAILED`)
+		`^(?:#|ℹ) fail [1-9]|Traceback \(most recent|npm (?:ERR!|error)|error TS\d+|^error(?:\[E\d+\])?:|BUILD FAILED|^\s*✖ .*\(\d+(?:\.\d+)?ms\)|^\s*AssertionError\b`)
 	writes  = regexp.MustCompile(`^(?:sed\s+(?:\S+\s+)*?-[a-zA-Z]*i|perl\s+-\S*i|tee\b|mv\b|cp\b|rm\b|patch\b|git\s+(?:checkout|restore|reset|stash|apply|revert|cherry-pick|merge|pull)\b)`)
 	writeTo = regexp.MustCompile(`(?:^|[^&>=-])>{1,2}\s*([^\s&>|;]+)`)
 	script  = regexp.MustCompile(`write_text|writeFile|\bopen\([^)]*,\s*['"][wa]`)

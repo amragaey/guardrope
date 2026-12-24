@@ -533,3 +533,25 @@ func TestParallelHooksLoseNothing(t *testing.T) {
 		t.Fatalf("got %d lines, want 41", n)
 	}
 }
+
+// "| tail" can cut off the summary, leaving only the details of the failure.
+func TestFailureWithoutItsSummary(t *testing.T) {
+	const nodeTail = "test at src/sum.test.js:5:1\n✖ adds (0.422833ms)\n  AssertionError [ERR_ASSERTION]: -1 == 3\n      at TestContext.<anonymous> (file:///x/src/sum.test.js:6:10) {\n    actual: -1,\n    expected: 3,\n  }"
+	const chaiTail = "  1) adds:\n\n      AssertionError: expected -1 to equal 3\n      at Context.<anonymous> (test/sum.js:6:10)"
+	for _, out := range []string{nodeTail, chaiTail} {
+		t.Run("", func(t *testing.T) {
+			r := start(t)
+			for i := 0; i < 3; i++ {
+				r.quiet(r.bash("npm test 2>&1 | tail -15", 0, out))
+			}
+			r.trips(r.bash("npm test 2>&1 | tail -15", 0, out), "blind retry")
+		})
+	}
+	t.Run("passing", func(t *testing.T) {
+		r := start(t)
+		for i := 0; i < 5; i++ {
+			r.quiet(r.bash("npm test 2>&1 | tail -15", 0, "✔ throws an AssertionError on bad input (0.4ms)\nℹ pass 5\nℹ fail 0"))
+			r.quiet(r.bash("npm run lint | tail -5", 0, "✖ 3 problems (0 errors, 3 warnings)"))
+		}
+	})
+}
