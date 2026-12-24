@@ -4,6 +4,7 @@ package detect
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/amragaey/guardrope/internal/core"
 	"github.com/amragaey/guardrope/internal/text"
@@ -62,8 +63,9 @@ func Before(in core.Input, task []core.Event, allowed map[string]bool) *core.Tri
 
 	var last retry
 	checks := map[string]*check{}
-	changes := 0
+	changes, asked := 0, false
 	for _, e := range task {
+		asked = asked || slices.Contains(e.Topics, text.Repeat)
 		if e.Kind == "trip" && e.Agent == in.Agent && e.Trip.Kind == "stuck" {
 			for k, c := range checks {
 				if stuckKey(k, c.err) == e.Trip.Key {
@@ -108,7 +110,7 @@ func Before(in core.Input, task []core.Event, allowed map[string]bool) *core.Tri
 		}
 	}
 
-	if in.Tool == "shell" && last.count >= RetryLimit && text.Hash(in.Command) == last.command {
+	if in.Tool == "shell" && !asked && last.count >= RetryLimit && text.Hash(in.Command) == last.command {
 		if key := "retry:" + last.command + last.err; !allowed[key] {
 			return level(task, core.Trip{Kind: "blind retry", Key: key,
 				Reason: fmt.Sprintf("`%s` failed %d times with the same error and nothing changed in between.", text.Short(in.Command, 80), last.count),

@@ -115,6 +115,7 @@ func main() {
 						}
 						topics = append(topics, ts...)
 						task = append(task, core.Event{Kind: "prompt", Topics: topics, Made: made})
+						topics = slices.DeleteFunc(slices.Clone(topics), func(t string) bool { return t == text.Repeat })
 					}
 				case l.Type == "assistant" && b.Type == "text":
 					said = b.Text

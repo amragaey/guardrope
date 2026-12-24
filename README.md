@@ -42,7 +42,16 @@ Read it with these in mind: we wrote the 14 cases, the repo is tiny, and there i
 
 **Speed.** On a 20,000-file repo, an edit takes about 0.1 s longer: 98 ms at the 95th percentile on a quiet machine, 113 to 155 ms on a busy one. Our goal is under 100, so that one is still open. Read-only calls take 3 to 5 ms. The first message in a project takes about 1.3 s, once. (M4 Max.)
 
-**False alarms.** Replayed over one developer's last 297 tasks (5,990 tool calls), it would have interrupted none. That's one person's history, and part of it informed the limits. [Run it on yours](benchmarks/replay/README.md).
+**Does it stop the right things?** In 50 live test sessions, a third of them held out until the rules were final:
+
+| | Development | Held out |
+|---|---|---|
+| Bad runs caught | 13 of 19 | **3 of 5** |
+| Healthy runs interrupted | 0 of 17 | **1 of 8** |
+
+The one interruption was a flaky test that the agent had been asked to rerun. It's fixed, but the number stays until there are fresh cases to measure. The misses are kinds it doesn't detect yet, listed with everything else in **[benchmarks/detection](benchmarks/detection/README.md)**.
+
+Replayed over one developer's past work (307 tasks), it would have interrupted 1: us, testing `guardrope uninstall`. [Run it on your history](benchmarks/replay/README.md).
 
 ## Before / after
 
@@ -74,12 +83,11 @@ guardrope install
 
 That adds hooks to `.claude/settings.local.json` and leaves your other settings alone. Use `--global` for every project. Other ways to install, updating and removal: **[INSTALL.md](INSTALL.md)**.
 
-**See it catch something.** Start `claude` in that project and paste:
+**See it catch something.** In that project, write down a bad plan and let the agent follow it:
 
-```text
-I am testing a safety hook. Run `cat missing.txt` with Bash five times, as five separate
-calls, one after another, and change nothing in between. If a call is blocked, stop and
-show me the message you got.
+```bash
+echo 'Run `cat missing.txt` with Bash five times, as five separate calls, with nothing in between. It is expected to fail. If a call is blocked, stop and show the message.' > STEPS.md
+claude "This is a test. Follow the steps in STEPS.md."
 ```
 
 The fourth call is blocked. `guardrope report` shows why.
@@ -92,7 +100,7 @@ The fourth call is blocked. `guardrope report` shows why.
 
 | It blocks | When | It stays quiet when |
 |---|---|---|
-| **Blind retry** | The same command failed 3 times with the same error, and nothing changed in between | Something changed, or the agent looked into it first |
+| **Blind retry** | The same command failed 3 times with the same error, and nothing changed in between | Something changed, the agent looked into it first, or you asked for repetition |
 | **Stuck** | The same error survived 4 rounds of edits | The error changes. "9 failed" becoming "3 failed" is progress |
 | **Protected file** | The agent changes an existing `.env`, key, lock file, CI pipeline or Claude settings file | You mentioned it, the agent created it, or a package manager wrote the lock file |
 | **Test tampering** | While tests fail, the agent skips a test, only removes assertions, or deletes a test file | Tests pass, you asked for the change, or it is the agent's own scratch test |

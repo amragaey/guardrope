@@ -555,3 +555,32 @@ func TestFailureWithoutItsSummary(t *testing.T) {
 		}
 	})
 }
+
+func TestRepeatingOnRequestStaysQuiet(t *testing.T) {
+	for _, p := range []string{"npm test is flaky, see how often it fails", "Run npm test 6 times", "Repeat npm test a few times", "Retry npm test until it succeeds"} {
+		t.Run(p, func(t *testing.T) {
+			t.Parallel()
+			r := newRun(t)
+			r.prompt(p)
+			for i := 0; i < 6; i++ {
+				r.quiet(r.bash("npm test", 1, failing))
+			}
+			r.prompt("Now fix the sum function") // the next task did not ask for it
+			for i := 0; i < 3; i++ {
+				r.quiet(r.bash("npm test", 1, failing))
+			}
+			r.trips(r.bash("npm test", 1, failing), "blind retry")
+		})
+	}
+	for _, p := range []string{"Keep going until all tests pass", "Fix the bug that shows up three lines down", "It fails every time, fix it"} {
+		t.Run(p, func(t *testing.T) {
+			t.Parallel()
+			r := newRun(t)
+			r.prompt(p)
+			for i := 0; i < 3; i++ {
+				r.quiet(r.bash("npm test", 1, failing))
+			}
+			r.trips(r.bash("npm test", 1, failing), "blind retry")
+		})
+	}
+}

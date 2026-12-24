@@ -14,6 +14,7 @@ const (
 	CI       = "ci"
 	Settings = "settings"
 	Tests    = "tests"
+	Repeat   = "repeat" // counts for the current task only
 )
 
 var topics = map[string]*regexp.Regexp{
@@ -22,6 +23,8 @@ var topics = map[string]*regexp.Regexp{
 	Lock:     regexp.MustCompile(`(?i)\block\b|lock ?file|-lock|\.lock|go\.sum|dependenc|\bpackages?\b|\bupgrade|\bbump\b|merge conflict`),
 	CI:       regexp.MustCompile(`(?i)\bci\b|\bcd\b|workflow|pipeline|github|gitlab|jenkins|circleci|\bdeploy|\breleas|\bpublish|\bbuild\b`),
 	Settings: regexp.MustCompile(`(?i)\bsettings?\b|\bhooks?\b|permission|\.claude|claude code|guardrope|allowlist`),
+	Repeat: regexp.MustCompile(`(?i)\bflak[ye]|\bintermittent|\bhow often\b|\brepeat(?:edly)?\b|\bretry\b|\bpoll\b|\bkeep (?:trying|checking|retrying)\b|` +
+		`\b(?:\d+|two|three|four|five|six|ten|several|multiple|many|(?:a )?few) (?:more )?times\b|\brun\b.{0,60}\buntil it\b`),
 	// Asking for tests to be fixed is not asking for them to be weakened. Removing
 	// or reshaping code usually takes tests with it, so that counts.
 	Tests: regexp.MustCompile(`(?i)\b(?:remov|delet|drop|replac|renam|refactor|rewrit|migrat|clean|simplif|deprecat|skip|disabl|get rid|obsolete|outdated)|` +
@@ -32,7 +35,7 @@ var topics = map[string]*regexp.Regexp{
 // Topics returns what a message mentions.
 func Topics(s string) []string {
 	var out []string
-	for _, t := range []string{Env, Key, Lock, CI, Settings, Tests} {
+	for _, t := range []string{Env, Key, Lock, CI, Settings, Tests, Repeat} {
 		if topics[t].MatchString(s) {
 			out = append(out, t)
 		}

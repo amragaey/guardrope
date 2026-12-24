@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -209,6 +210,8 @@ func topics(in core.Input, earlier []core.Event) []string {
 	for _, e := range earlier {
 		add(e.Topics)
 	}
+	out = slices.DeleteFunc(out, func(t string) bool { return t == text.Repeat })
+	delete(seen, text.Repeat)
 	add(text.Topics(in.Prompt))
 	add(text.Topics(in.Context))
 	return out
