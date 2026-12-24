@@ -131,7 +131,7 @@ If the same trip fires three times in one task, Guardrope ends the turn. If Guar
 
 - **It catches the clear cases.** An expected value changed to match wrong output is not blocked, because that is often legitimate. Files changed by a script the agent wrote are not seen either.
 
-Next up: flip-flopping edits, changes made by scripts, and a log of out-of-scope edits. None of these are detected today.
+Planned work is in the [issues](https://github.com/amragaey/guardrope/issues): flip-flopping edits, changes made by scripts, and a log of out-of-scope edits. None of these are detected today.
 
 ## Privacy
 
