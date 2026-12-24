@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.1.0 (2026-12-24)
+
+First release.
 
 - Blocks blind retries and stuck loops in Claude Code, including failures hidden by a pipe.
 - `guardrope rewind`: back to the last state where the tests passed, keeping your own edits. Undoable.
