@@ -64,18 +64,43 @@ func (s *Store) logPath() string { return filepath.Join(s.dir, "log.jsonl") }
 
 // For finds the store for a project: its repository root, or the folder itself.
 func For(ctx context.Context, home, project string) (*Store, error) {
-	root := project
-	if b, err := projectGit(ctx, project, "rev-parse", "--show-toplevel"); err == nil {
-		root = strings.TrimSuffix(string(b), "\n")
-	}
-	root, err := filepath.EvalSymlinks(root)
+	root, err := filepath.EvalSymlinks(project)
 	if err != nil {
+		return nil, err
+	}
+	if root, err = topLevel(ctx, root); err != nil {
 		return nil, err
 	}
 	if h, _ := os.UserHomeDir(); root == h || root == "/" {
 		return nil, fmt.Errorf("%s is too broad to snapshot", root)
 	}
 	return &Store{Root: root, dir: filepath.Join(home, "snapshots", text.Hash(root))}, nil
+}
+
+// topLevel finds the root of the repository that holds dir, or returns dir.
+// Every hook needs it, and asking git costs about 6 ms.
+func topLevel(ctx context.Context, dir string) (string, error) {
+	for d := dir; ; d = filepath.Dir(d) {
+		dot := filepath.Join(d, ".git")
+		if st, err := os.Stat(dot); err == nil {
+			if !st.IsDir() { // a worktree or submodule
+				return d, nil
+			}
+			if _, err := os.Stat(filepath.Join(dot, "HEAD")); err == nil {
+				if conf, _ := os.ReadFile(filepath.Join(dot, "config")); !bytes.Contains(bytes.ToLower(conf), []byte("worktree")) {
+					return d, nil
+				}
+				b, err := projectGit(ctx, dir, "rev-parse", "--show-toplevel") // its files may live elsewhere
+				if err != nil {
+					return dir, nil
+				}
+				return filepath.EvalSymlinks(strings.TrimSuffix(string(b), "\n"))
+			}
+		}
+		if d == filepath.Dir(d) {
+			return dir, nil
+		}
+	}
 }
 
 // Lock serialises work on the store. Hooks run in parallel.
@@ -182,7 +207,7 @@ func (s *Store) Prepare(ctx context.Context, quick bool) error {
 	} else if quick {
 		return ErrNotReady
 	}
-	if _, _, err := s.capture(ctx, ""); err != nil {
+	if _, _, _, err := s.capture(ctx, "", false); err != nil {
 		return err
 	}
 	return os.WriteFile(filepath.Join(s.dir, "ready"), nil, 0o600)
@@ -286,20 +311,19 @@ func (s *Store) attrs(ctx context.Context, list []byte) ([]string, error) {
 
 // capture brings our index up to date with the disk and returns the snapshot.
 // skipped lists what could not be recorded. With only set, just that file is
-// checked, which is much faster in a large project.
-func (s *Store) capture(ctx context.Context, only string) (tree string, skipped []string, err error) {
+// checked, which is much faster in a large project. With reuse set, a project
+// without changes gets its previous snapshot again, unchecked. from is the
+// snapshot that is certain to differ from tree by at most the file only.
+func (s *Store) capture(ctx context.Context, only string, reuse bool) (tree string, skipped []string, from string, err error) {
 	locks, _ := filepath.Glob(filepath.Join(s.gitDir(), "*.lock"))
 	for _, l := range locks { // we hold the store lock, so these are left from a killed run
 		_ = os.Remove(l)
 	}
-	args := []string{"--literal-pathspecs", "ls-files", "-z", "-o", "-m", "-d", "--exclude-standard"}
-	if only != "" {
-		args = append(args, "--", only)
-	}
-	b, err := s.git(ctx, nil, args...)
+	b, err := s.scan(ctx, only)
 	if err != nil {
-		return "", nil, err
+		return "", nil, "", err
 	}
+	before := s.indexTree()
 	seen := map[string]bool{}
 	var update, remove []string
 	linked := map[string]bool{".": false}
@@ -331,19 +355,80 @@ func (s *Store) capture(ctx context.Context, only string) (tree string, skipped 
 	}
 	if len(remove) > 0 {
 		if _, err := s.git(ctx, join(remove), "update-index", "--force-remove", "-z", "--stdin"); err != nil {
-			return "", skipped, err
+			return "", skipped, "", err
 		}
+	}
+	if reuse && before != "" && len(remove)+len(update) == 0 {
+		return before, skipped, before, nil
 	}
 	if len(update) > 0 {
 		if _, err := s.git(ctx, join(update), "update-index", "--add", "--remove", "--replace", "-z", "--stdin"); err != nil {
-			return "", skipped, err
+			return "", skipped, "", err
 		}
 	}
 	t, err := s.git(ctx, nil, "write-tree")
 	if err != nil && s.heal(ctx) == nil {
+		before = ""
 		t, err = s.git(ctx, nil, "write-tree")
 	}
-	return strings.TrimSpace(string(t)), skipped, err
+	if err != nil {
+		return "", skipped, "", err
+	}
+	tree = strings.TrimSpace(string(t))
+	s.noteIndexTree(tree)
+	for p := range seen {
+		if p != only {
+			before = ""
+		}
+	}
+	return tree, skipped, before, nil
+}
+
+// scan lists the files that differ from our index. In a full scan, git looks
+// for changed and for new files at the same time, which saves about 8 ms.
+func (s *Store) scan(ctx context.Context, only string) ([]byte, error) {
+	if only != "" {
+		return s.git(ctx, nil, "--literal-pathspecs", "ls-files", "-z", "-o", "-m", "-d", "--exclude-standard", "--", only)
+	}
+	var fresh []byte
+	var freshErr error
+	done := make(chan struct{})
+	go func() {
+		fresh, freshErr = s.git(ctx, nil, "ls-files", "-z", "-o", "--exclude-standard")
+		close(done)
+	}()
+	changed, err := s.git(ctx, nil, "ls-files", "-z", "-m", "-d")
+	<-done
+	return append(changed, fresh...), errors.Join(err, freshErr)
+}
+
+// The snapshot our index stands for is kept next to it, tied to the exact index
+// file, so that any other change to the index makes the note worthless.
+func (s *Store) indexNote() (path, stamp string) {
+	st, err := os.Stat(filepath.Join(s.gitDir(), "index"))
+	if err != nil {
+		return "", ""
+	}
+	return filepath.Join(s.gitDir(), "index-tree"), fmt.Sprintf(" %d %d", st.Size(), st.ModTime().UnixNano())
+}
+
+func (s *Store) noteIndexTree(tree string) {
+	if p, stamp := s.indexNote(); p != "" {
+		_ = os.WriteFile(p, []byte(tree+stamp), 0o600)
+	}
+}
+
+func (s *Store) indexTree() string {
+	p, stamp := s.indexNote()
+	if p == "" {
+		return ""
+	}
+	b, _ := os.ReadFile(p)
+	tree, ok := strings.CutSuffix(string(b), stamp)
+	if !ok {
+		return ""
+	}
+	return tree
 }
 
 // heal stores files again whose contents have gone missing. We borrow objects
@@ -477,7 +562,8 @@ func (s *Store) Take(ctx context.Context, e Entry, rewound ...string) (Entry, []
 			return s.unchanged(e, log)
 		}
 	}
-	if e.Tree, e.Skipped, err = s.capture(ctx, only); err != nil {
+	from := ""
+	if e.Tree, e.Skipped, from, err = s.capture(ctx, only, e.Kind == "open"); err != nil {
 		return e, log, err
 	}
 	last, gap := "", false
@@ -489,7 +575,12 @@ func (s *Store) Take(ctx context.Context, e Entry, rewound ...string) (Entry, []
 		}
 	}
 	if last != "" {
-		changes, err := s.Diff(ctx, last, e.Tree)
+		var changes []Change
+		if last == from && last != e.Tree {
+			changes = []Change{{Path: only}}
+		} else {
+			changes, err = s.Diff(ctx, last, e.Tree)
+		}
 		if err != nil {
 			if ctx.Err() != nil || s.readable(ctx, last) {
 				return e, log, err

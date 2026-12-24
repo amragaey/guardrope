@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- About a third less delay per edit in large repositories.
 - Notices failing tests when `| tail` cuts off the summary.
 - Stays quiet when you ask for a command to be repeated, for example to check a flaky test.
 - `guardrope version` shows the right version after `go install`.

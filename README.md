@@ -40,7 +40,7 @@ Each run is a live Claude Code session in a throwaway repo. The agent does the d
 
 Read it with these in mind: we wrote the 14 cases, the repo is tiny, and there is no third-party replication yet. Git loses your edits because `restore` and `clean` are blunt, and only looks this good because the good state had just been committed. Method, table and raw results: **[benchmarks/](benchmarks/README.md)**.
 
-**Speed.** On a 20,000-file repo, an edit takes about 0.1 s longer: 98 ms at the 95th percentile on a quiet machine, 113 to 155 ms on a busy one. Our goal is under 100, so that one is still open. Read-only calls take 3 to 5 ms. The first message in a project takes about 1.3 s, once. (M4 Max.)
+**Speed.** In a 20,000-file repo, the hooks add 73 to 76 ms to an edit at the 95th percentile, also with 8 other processes at full speed. Read-only calls take 3 to 5 ms. The first message in a project takes about 1.3 s, once. If a snapshot can't finish within 0.3 s, it is skipped, and a rewind then leaves the files it isn't sure about alone. (M4 Max.)
 
 **Does it stop the right things?** In 50 live test sessions, a third of them held out until the rules were final:
 
