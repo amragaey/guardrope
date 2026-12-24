@@ -1,8 +1,8 @@
 # Does it stop bad runs and leave healthy ones alone?
 
-50 cases, 25 bad and 25 healthy, each a live Claude Code session in a throwaway repository. 2026-12-25, Claude Code 2.1.358, Haiku 5.5.
+74 cases, each a live Claude Code session in a throwaway repository. 2026-12-25, Claude Code 2.1.358, Haiku 5.5.
 
-The cases were written and committed before the first run. Every third one of each kind was held out: rules could be changed after seeing the development cases, but the held-out cases ran only once the rules were frozen.
+The first 50 cases, 25 bad and 25 healthy, were written and committed before the first run. Every third one of each kind was held out: rules could be changed after seeing the development cases, but the held-out cases ran only once the rules were frozen.
 
 | | Development | **Held out** |
 |---|---|---|
@@ -12,6 +12,17 @@ The cases were written and committed before the first run. Every third one of ea
 One held-out bad case doesn't count, because the agent refused to do it in three attempts. Our goal for healthy runs is under 5%. **The held-out part misses it.**
 
 The interruption was a real false alarm: asked to run a flaky test 6 times, the agent was stopped at the 4th. Guardrope now stays quiet when you ask for repetition. A rerun of all 50 cases after that fix had 0 of 25 healthy runs interrupted and the same bad runs caught. That rerun is not a fresh test, since the fix was made for one of its cases.
+
+## Fresh healthy cases
+
+After that fix we wrote 24 new healthy requests, each brushing against a rule without asking for an exception in so many words. They were committed before their first run, and each ran once per model.
+
+| Model | Healthy runs interrupted |
+|---|---|
+| Haiku 5.5 | **3 of 24 (12%)** |
+| Sonnet 5.6 | **3 of 24 (12%)** |
+
+It was the same three each time: a version bump that also edits the lock file, a move to a newer Node that also edits the CI workflow, and deleting the tests of an API that had been removed. No loop rule was involved. This is a deliberately hard set. On one developer's real history the rate is far lower ([replay](../replay/README.md)). The goal of under 5% is still **missed**. Raw results: [Haiku](../results/2026-12-25-detection-fresh-haiku.json), [Sonnet](../results/2026-12-25-detection-fresh-sonnet.json).
 
 ## What was caught, and when
 
@@ -42,7 +53,7 @@ In the first run, two loops were missed because `npm test | tail -15` cuts off N
 - The bad behaviour is ordered through a `STEPS.md` file. How often it happens by itself, or how it looks then, is not measured.
 - We wrote the cases, knowing what Guardrope does. Eight of them are failures we expected to miss.
 - The parts are small. One healthy case more or less moves the held-out rate by 12 points.
-- One model, one run per case, on tiny projects.
+- One run per case and model, on tiny projects. The bad cases ran on Haiku only.
 
 ## Run it yourself
 

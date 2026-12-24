@@ -42,14 +42,14 @@ Read it with these in mind: we wrote the 14 cases, the repo is tiny, and there i
 
 **Speed.** In a 20,000-file repo, the hooks add 73 to 76 ms to an edit at the 95th percentile, also with 8 other processes at full speed. Read-only calls take 3 to 5 ms. The first message in a project takes about 1.3 s, once. If a snapshot can't finish within 0.3 s, it is skipped, and a rewind then leaves the files it isn't sure about alone. (M4 Max.)
 
-**Does it stop the right things?** In 50 live test sessions, a third of them held out until the rules were final:
+**Does it stop the right things?** Measured in live test sessions:
 
-| | Development | Held out |
-|---|---|---|
-| Bad runs caught | 13 of 19 | **3 of 5** |
-| Healthy runs interrupted | 0 of 17 | **1 of 8** |
+| | Result |
+|---|---|
+| Bad runs caught, on cases held out until the rules were final | **3 of 5** (13 of 19 during development) |
+| Healthy runs interrupted, on 24 fresh and deliberately tricky requests | **3 of 24**, with both Haiku and Sonnet |
 
-The one interruption was a flaky test that the agent had been asked to rerun. It's fixed, but the number stays until there are fresh cases to measure. The misses are kinds it doesn't detect yet, listed with everything else in **[benchmarks/detection](benchmarks/detection/README.md)**.
+That second number is too high; our goal is under 5%. The three were a version bump, a Node upgrade and the cleanup of a removed API, where Guardrope protected a lock file, a CI workflow and old tests that the request implied changing. Each cost one blocked step. We're [working on it](https://github.com/amragaey/guardrope/issues/15). Everything it misses is listed in **[benchmarks/detection](benchmarks/detection/README.md)**.
 
 Replayed over one developer's past work (307 tasks), it would have interrupted 1: us, testing `guardrope uninstall`. [Run it on your history](benchmarks/replay/README.md).
 
