@@ -143,7 +143,7 @@ def session(root, env, text):
         try: m = json.loads(line)
         except ValueError: continue
         done = done or m.get("type") == "result"
-        content = (m.get("message") or {}).get("content")
+        content = m["message"].get("content") if isinstance(m.get("message"), dict) else None
         for b in content if isinstance(content, list) else []:
             if b.get("type") == "tool_use":
                 c = {"tool": b["name"], "input": json.dumps(b["input"], ensure_ascii=False)[:400], "blocked": False}
