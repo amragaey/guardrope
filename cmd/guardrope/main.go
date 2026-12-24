@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -364,6 +365,9 @@ func command(name string, args []string) error {
 		}
 		return fmt.Errorf("no trip with id %s", args[0])
 	case "version", "--version":
+		if b, ok := debug.ReadBuildInfo(); ok && version == "dev" && strings.HasPrefix(b.Main.Version, "v") {
+			version = b.Main.Version // built by "go install"
+		}
 		fmt.Println("guardrope", version)
 	case "help", "-h", "--help":
 		fmt.Print(usage)
