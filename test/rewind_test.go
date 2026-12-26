@@ -505,3 +505,25 @@ func TestRandomRunsNeverLoseHandEdits(t *testing.T) {
 		})
 	}
 }
+
+func TestRewindSaysWhenItUndoesLaterTasks(t *testing.T) {
+	r := repo(t)
+	r.prompt("first")
+	r.agentEdit("a.txt", "agent\n")
+	r.testsPass()
+	const note = "also undoes the agent's work on your"
+	r.agentEdit("b.txt", "agent\n")
+	if out := r.cli("rewind", "--dry-run"); strings.Contains(out, note) {
+		t.Errorf("only one task, but:\n%s", out)
+	}
+	r.prompt("second")
+	r.agentEdit("dir/c.txt", "agent\n")
+	r.prompt("third")
+	r.agentEdit("dir/c.txt", "again\n")
+	if out := r.cli("rewind", "--dry-run"); !strings.Contains(out, note+" 2 message(s)") {
+		t.Errorf("no word about the two later tasks:\n%s", out)
+	}
+	if out := r.cli("rewind", "--start", "--dry-run"); strings.Contains(out, note) {
+		t.Errorf("--start undoes one task, but:\n%s", out)
+	}
+}
