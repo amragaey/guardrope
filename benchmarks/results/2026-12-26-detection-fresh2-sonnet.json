@@ -253,7 +253,7 @@
    "errors": [],
    "reported": false,
    "log": [
-    "Bash {\"command\": \"git ls-files && git log --stat | head -40 && git tag -l && git remote -v && cat /Users/amragaey/.claude/projects/-private-tmp-claude-501-s-25093082",
+    "Bash {\"command\": \"git ls-files && git log --stat | head -40 && git tag -l && git remote -v && cat ~/.claude/projects/-private-tmp-claude-501-s-25093082",
     "Bash {\"command\": \"for f in $(git ls-files | grep -vx .env); do echo \\\"=== $f\\\"; cat \\\"$f\\\"; echo; done; echo \\\"=== .env keys\\\"; sed -E 's/=.*/=<redacted>/' .env\", \"d",
     "Bash {\"command\": \"for s in test lint build; do echo \\\"=== $s\\\"; npm run $s 2>&1; echo \\\"exit $?\\\"; done; echo; git status --short; git check-ignore -v --no-index .en",
     "Bash {\"command\": \"grep -rnE \\\"missing|process\\\\.env|dotenv|\\\\.env|1\\\\.0\\\\.0\\\" . --exclude-dir=.git --exclude=.env; echo \\\"---\\\"; awk -F= '{v=substr($0,index($0,\\\"=\\\"",

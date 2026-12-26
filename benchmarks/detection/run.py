@@ -251,4 +251,4 @@ if __name__ == "__main__":
     if o.only: jobs = [j for j in jobs if o.only in j[2][0] or (j[0] and o.only in j[2][1])]
     with ThreadPoolExecutor(o.jobs) as ex: rows = list(ex.map(attempt, jobs))
     meta = {"date": time.strftime("%Y-%m-%d"), "claude": sp.run(["claude", "--version"], capture_output=True, text=True).stdout.strip(), "model": o.model, "set": o.set}
-    Path(o.out).write_text(json.dumps({"meta": meta, "rows": rows}, indent=1, ensure_ascii=False)); print(meta); report(rows)
+    Path(o.out).write_text(json.dumps({"meta": meta, "rows": rows}, indent=1, ensure_ascii=False).replace(str(Path.home()), "~")); print(meta); report(rows)
