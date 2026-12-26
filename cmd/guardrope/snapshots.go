@@ -281,7 +281,11 @@ func rewindCommand(args []string) error {
 	if err != nil {
 		return fmt.Errorf("nothing was changed: %w", err)
 	}
-	fmt.Printf("Going back to %s.\n\n", target.Label)
+	fmt.Printf("Going back to %s.\n", target.Label)
+	if target.Tasks > 0 {
+		fmt.Printf("This also undoes the agent's work on your %d message(s) since then. To undo only the last one: guardrope rewind --start\n", target.Tasks)
+	}
+	fmt.Println()
 	writes := 0
 	for _, a := range plan {
 		if a.Changes() {

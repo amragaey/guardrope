@@ -42,6 +42,7 @@ type Target struct {
 	keep  func(who string) bool // changes to preserve
 	only  map[string]bool       // limits an undo to the files the rewind touched
 	Undo  bool
+	Tasks int // later tasks whose work is undone as well
 }
 
 type step struct {
@@ -63,6 +64,16 @@ func stepsAfter(log []snap.Entry, i int) []step {
 
 func keepYours(who string) bool { return who == snap.You }
 
+// tasksAfter counts the messages the developer sent after entry i.
+func tasksAfter(log []snap.Entry, i int) (n int) {
+	for _, e := range log[i+1:] {
+		if e.Kind == "start" && e.Session != "" {
+			n++
+		}
+	}
+	return n
+}
+
 func describeGood(e snap.Entry) string {
 	return fmt.Sprintf("%d passing in `%s` at %s", e.Passed, e.Note, e.Time.Local().Format("15:04 on 2 Jan"))
 }
@@ -74,12 +85,12 @@ func at(log []snap.Entry, i int) (Target, bool) {
 		// The tests ran against the files as they were when the command started.
 		for j := i; j >= 0; j-- {
 			if o := log[j]; o.Kind == "open" && o.Session == e.Session && o.Call == e.Call && o.Tree == e.Good {
-				return Target{Tree: e.Good, Label: "the last good state: " + describeGood(e), steps: stepsAfter(log, j), keep: keepYours}, true
+				return Target{Tree: e.Good, Label: "the last good state: " + describeGood(e), steps: stepsAfter(log, j), keep: keepYours, Tasks: tasksAfter(log, j)}, true
 			}
 		}
 	}
 	if e.Kind == "start" && e.Tree != "" {
-		return Target{Tree: e.Tree, Label: "the start of the task at " + e.Time.Local().Format("15:04 on 2 Jan") + " (not known to be good)", steps: stepsAfter(log, i), keep: keepYours}, true
+		return Target{Tree: e.Tree, Label: "the start of the task at " + e.Time.Local().Format("15:04 on 2 Jan") + " (not known to be good)", steps: stepsAfter(log, i), keep: keepYours, Tasks: tasksAfter(log, i)}, true
 	}
 	return Target{}, false
 }
