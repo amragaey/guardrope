@@ -55,19 +55,32 @@ func TestEditThatMadeTheAgentsFailIsYours(t *testing.T) {
 
 // A test run names a file, and the developer edits that file while it runs.
 func TestEditDuringASlowCommandThatNamesTheFileIsYours(t *testing.T) {
-	r := repo(t)
-	r.prompt("go")
-	r.does("Bash", map[string]any{"command": "npx jest dir/c.txt"}, "", func() {
-		time.Sleep(slow)
-		r.put("dir/c.txt", "by hand\n")
-	})
-	r.cli("rewind", "--start", "--yes")
-	r.want("dir/c.txt", "by hand\n")
+	for _, cmd := range []string{
+		"npx jest dir/c.txt",
+		"sed -i '' s/1/2/ a.txt && npx jest dir/c.txt",
+		"python3 - <<'EOF'\nopen('a.txt', 'w').write('x')\nEOF\nnpx jest dir/c.txt",
+		"for f in a.txt; do sed -i '' s/1/2/ $f; done; npx jest dir/c.txt",
+	} {
+		t.Run(cmd, func(t *testing.T) {
+			r := repo(t)
+			r.prompt("go")
+			r.does("Bash", map[string]any{"command": cmd}, "", func() {
+				time.Sleep(slow)
+				r.put("dir/c.txt", "by hand\n")
+			})
+			r.cli("rewind", "--start", "--yes")
+			r.want("dir/c.txt", "by hand\n")
+		})
+	}
 }
 
 // Slow commands that clearly write the file are still undone.
 func TestSlowCommandsThatWriteAFileAreUndone(t *testing.T) {
-	for _, cmd := range []string{"sleep 2.2; echo x > a.txt", "npx prettier --write a.txt", "sleep 2.2; rm a.txt"} {
+	for _, cmd := range []string{"sleep 2.2; echo x > a.txt", "npx prettier --write a.txt", "sleep 2.2; rm a.txt",
+		"python3 - <<'EOF'\nfrom pathlib import Path\np = Path('a.txt')\np.write_text('agent')\nEOF\nnpm test",
+		"for f in b.txt a.txt; do sed -i '' s/1/2/ $f; done; npm test",
+		"python3 -c \"open('a.txt', 'w').write('agent')\" && npm test",
+	} {
 		t.Run(cmd, func(t *testing.T) {
 			r := repo(t)
 			r.prompt("go")

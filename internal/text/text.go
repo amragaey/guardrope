@@ -122,6 +122,24 @@ func dropHeredocs(cmd string) string {
 	return strings.Join(out, "\n")
 }
 
+// heredocs returns the bodies that dropHeredocs removes.
+func heredocs(cmd string) (bodies []string) {
+	var body []string
+	end := ""
+	for _, l := range strings.Split(cmd, "\n") {
+		if end == "" {
+			if m := heredoc.FindStringSubmatch(l); m != nil {
+				end, body = m[1], nil
+			}
+		} else if strings.TrimSpace(l) == end {
+			bodies, end = append(bodies, strings.Join(body, "\n")), ""
+		} else {
+			body = append(body, l)
+		}
+	}
+	return bodies
+}
+
 var quoted = regexp.MustCompile(`(>\s*)?("(?:[^"\\]|\\.)*"|'[^']*')`)
 
 // unquote blanks quoted text, so "a > b" is not taken for a redirect, but

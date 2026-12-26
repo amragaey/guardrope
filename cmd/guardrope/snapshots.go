@@ -37,7 +37,7 @@ var patience = func() time.Duration {
 // record keeps the timeline of the project's files. It reports whether files
 // changed between the agent's calls. Problems here never affect the agent.
 func record(st *store.Store, in core.Input) (outside bool) {
-	e := snap.Entry{Session: in.Session, Agent: in.Agent, Call: in.Call, Tool: in.Tool, Command: text.Short(in.Command, 2000), File: in.File,
+	e := snap.Entry{Session: in.Session, Agent: in.Agent, Call: in.Call, Tool: in.Tool, Command: text.Short(in.Command, 2000), File: in.File, Script: in.Command,
 		Failed: in.Failed && in.Tool == "edit"}
 	limit := callLimit
 	switch in.Kind {

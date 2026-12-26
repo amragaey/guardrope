@@ -182,7 +182,8 @@ func Targets(cmd string) []Target {
 var fixes = regexp.MustCompile(`\s--(?:write|fix|in-place)\b`)
 
 // WritesTo reports whether a command clearly writes or deletes the file, rather
-// than only naming it.
+// than only naming it. The name and the writing must be in the same part of the
+// command, so "edit a.js; npm test b.test.js" writes only a.js.
 func WritesTo(cmd, path string) bool {
 	name := filepath.Base(path)
 	for _, t := range Targets(cmd) {
@@ -190,7 +191,22 @@ func WritesTo(cmd, path string) bool {
 			return true
 		}
 	}
-	return fixes.MatchString(cmd) && strings.Contains(cmd, name)
+	names := func(s string) bool { return len(name) >= 4 && strings.Contains(s, name) }
+	loop := false
+	for _, s := range Segments(cmd) {
+		b := bare(s.Text)
+		edits := writes.MatchString(strings.TrimPrefix(b, "do ")) || script.MatchString(b) || fixes.MatchString(b)
+		if edits && (names(b) || loop) {
+			return true
+		}
+		loop = !strings.HasPrefix(b, "done") && (loop || strings.HasPrefix(b, "for ") && names(b))
+	}
+	for _, body := range heredocs(cmd) {
+		if script.MatchString(body) && names(body) {
+			return true
+		}
+	}
+	return false
 }
 
 // words splits a simple command, honouring quotes.
