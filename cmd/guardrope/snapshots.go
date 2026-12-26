@@ -22,7 +22,7 @@ import (
 
 // Time limits. A missed snapshot is recorded as a gap, never guessed at.
 const (
-	callLimit   = 300 * time.Millisecond
+	callLimit   = time.Second             // usually under a tenth of that; slow machines need more
 	promptLimit = 1500 * time.Millisecond // once per message, and usually far less
 )
 
@@ -150,7 +150,7 @@ func prepareCommand(args []string) error {
 	if err != nil {
 		return err
 	}
-	unlock, err := s.Lock(0)
+	unlock, err := s.Lock(3 * time.Second) // the hook that started this holds the lock for up to 2
 	if err != nil {
 		return nil // already being prepared
 	}

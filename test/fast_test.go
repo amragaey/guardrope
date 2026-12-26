@@ -5,7 +5,9 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 )
 
 // halfSnapshot does what a hook has done when it is killed before it could
@@ -118,4 +120,26 @@ func TestProjectRoots(t *testing.T) {
 		r.cli("rewind", "--start", "--yes")
 		r.want("a.txt", ten)
 	})
+}
+
+// The hook that starts the first snapshot in the background still holds the lock
+// at that moment. The background process must wait for it, not give up.
+func TestFirstSnapshotWaitsForTheHookThatStartedIt(t *testing.T) {
+	r := repo(t)
+	r.prompt("go")
+	r.settle()
+	dirs, _ := filepath.Glob(filepath.Join(r.home, "snapshots", "*"))
+	os.Remove(filepath.Join(dirs[0], "ready"))
+	f, err := os.OpenFile(filepath.Join(dirs[0], "lock"), os.O_RDWR, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
+		t.Fatal(err)
+	}
+	time.AfterFunc(300*time.Millisecond, func() { f.Close() })
+	r.cli("prepare", r.project)
+	if _, err := os.Stat(filepath.Join(dirs[0], "ready")); err != nil {
+		t.Error("nobody took the first snapshot")
+	}
 }

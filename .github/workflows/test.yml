@@ -2,17 +2,27 @@ name: test
 on:
   push: { branches: [main] }
   pull_request:
+  workflow_call:
 permissions: { contents: read }
 jobs:
   test:
+    name: ${{ matrix.name }}
     strategy:
       fail-fast: false
-      matrix: { os: [ubuntu-latest, macos-latest] }
+      matrix:
+        include:
+          - { name: linux, os: ubuntu-latest }
+          # Intel, because GitHub often has no Apple silicon machine free and then fails the job.
+          # These are slow, and tests running side by side would hit Guardrope's time limits.
+          - { name: mac, os: macos-26-intel, flags: -parallel 1 }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with: { go-version-file: go.mod }
       - run: test -z "$(gofmt -l cmd internal test)"
       - run: go vet ./...
-      - run: go test ./... -count=1
+      - run: go test ./... -count=1 ${{ matrix.flags }}
+      - name: Install, block, rewind and uninstall like a new user
+        run: sh test/install.sh

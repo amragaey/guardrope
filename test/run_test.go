@@ -41,8 +41,26 @@ type run struct {
 func newRun(t *testing.T) *run {
 	r := &run{t: t, home: t.TempDir(), project: t.TempDir()}
 	os.WriteFile(filepath.Join(r.home, "tidied"), nil, 0o600) // cleanup has its own tests
-	t.Cleanup(r.settle)                                       // runs before the folders are deleted
+	t.Cleanup(r.explain)
+	t.Cleanup(r.settle) // runs before the folders are deleted
 	return r
+}
+
+// explain shows what a failed test can't: errors and snapshots that were skipped.
+func (r *run) explain() {
+	if !r.t.Failed() {
+		return
+	}
+	logs, _ := filepath.Glob(filepath.Join(r.home, "errors", "*"))
+	more, _ := filepath.Glob(filepath.Join(r.home, "snapshots", "*", "log.jsonl"))
+	for _, l := range append(logs, more...) {
+		b, _ := os.ReadFile(l)
+		for _, line := range strings.Split(string(b), "\n") {
+			if line != "" && (!strings.HasSuffix(l, ".jsonl") || strings.Contains(line, `"k":"gap"`)) {
+				r.t.Log(filepath.Base(l), line)
+			}
+		}
+	}
 }
 
 // settle waits for a first snapshot being taken in the background.
