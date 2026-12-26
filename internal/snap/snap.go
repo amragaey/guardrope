@@ -46,7 +46,8 @@ type Entry struct {
 	Tool    string              `json:"tool,omitempty"`
 	Command string              `json:"cmd,omitempty"`
 	File    string              `json:"file,omitempty"`
-	Good    string              `json:"good,omitempty"` // snapshot that passed its tests
+	Failed  bool                `json:"failed,omitempty"` // an edit that changed nothing
+	Good    string              `json:"good,omitempty"`   // snapshot that passed its tests
 	Note    string              `json:"note,omitempty"`
 	Check   string              `json:"check,omitempty"`
 	Passed  int                 `json:"passed,omitempty"`

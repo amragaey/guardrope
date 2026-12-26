@@ -1,0 +1,82 @@
+package test
+
+import (
+	"strings"
+	"testing"
+	"time"
+)
+
+// before announces a call without finishing it.
+func (r *run) before(name string, input map[string]any) map[string]any {
+	r.t.Helper()
+	m := tool(name, input)
+	r.quiet(r.send("PreToolUse", m))
+	return m
+}
+
+const slow = 2200 * time.Millisecond // longer than snap.quickCall
+
+// The developer rejects a proposed edit and writes the change themselves.
+func TestEditAfterRejectingTheAgentsIsYours(t *testing.T) {
+	for name, then := range map[string]func(r *run){
+		"then rewinds":       func(r *run) {},
+		"then sends message": func(r *run) { r.prompt("I did it myself, go on") },
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := repo(t)
+			r.prompt("go")
+			r.agentEdit("dir/c.txt", "agent\n")
+			r.before("Edit", map[string]any{"file_path": r.path("a.txt"), "old_string": "1", "new_string": "x"})
+			time.Sleep(slow)
+			r.put("a.txt", "by hand\n")
+			then(r)
+			log := r.cli("snapshots")
+			first := strings.Fields(strings.Split(strings.TrimSpace(log), "\n")[strings.Count(strings.TrimSpace(log), "\n")])[0]
+			r.cli("rewind", "--to", first, "--yes")
+			r.want("a.txt", "by hand\n")
+			r.want("dir/c.txt", "c\n")
+		})
+	}
+}
+
+// The agent's edit fails because the developer has just changed that file.
+func TestEditThatMadeTheAgentsFailIsYours(t *testing.T) {
+	r := repo(t)
+	r.prompt("go")
+	m := r.before("Edit", map[string]any{"file_path": r.path("a.txt"), "old_string": "1", "new_string": "x"})
+	r.put("a.txt", "by hand\n")
+	m["error"] = "File has been modified since read"
+	r.send("PostToolUseFailure", m)
+	r.agentEdit("b.txt", "agent\n")
+	r.cli("rewind", "--start", "--yes")
+	r.want("a.txt", "by hand\n")
+	r.want("b.txt", "b\n")
+}
+
+// A test run names a file, and the developer edits that file while it runs.
+func TestEditDuringASlowCommandThatNamesTheFileIsYours(t *testing.T) {
+	r := repo(t)
+	r.prompt("go")
+	r.does("Bash", map[string]any{"command": "npx jest dir/c.txt"}, "", func() {
+		time.Sleep(slow)
+		r.put("dir/c.txt", "by hand\n")
+	})
+	r.cli("rewind", "--start", "--yes")
+	r.want("dir/c.txt", "by hand\n")
+}
+
+// Slow commands that clearly write the file are still undone.
+func TestSlowCommandsThatWriteAFileAreUndone(t *testing.T) {
+	for _, cmd := range []string{"sleep 2.2; echo x > a.txt", "npx prettier --write a.txt", "sleep 2.2; rm a.txt"} {
+		t.Run(cmd, func(t *testing.T) {
+			r := repo(t)
+			r.prompt("go")
+			r.does("Bash", map[string]any{"command": cmd}, "", func() {
+				time.Sleep(slow)
+				r.put("a.txt", "agent\n")
+			})
+			r.cli("rewind", "--start", "--yes")
+			r.want("a.txt", ten)
+		})
+	}
+}
