@@ -179,6 +179,20 @@ func Targets(cmd string) []Target {
 	return out
 }
 
+var fixes = regexp.MustCompile(`\s--(?:write|fix|in-place)\b`)
+
+// WritesTo reports whether a command clearly writes or deletes the file, rather
+// than only naming it.
+func WritesTo(cmd, path string) bool {
+	name := filepath.Base(path)
+	for _, t := range Targets(cmd) {
+		if filepath.Base(t.Path) == name {
+			return true
+		}
+	}
+	return fixes.MatchString(cmd) && strings.Contains(cmd, name)
+}
+
 // words splits a simple command, honouring quotes.
 func words(s string) []string {
 	var out []string

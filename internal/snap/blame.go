@@ -4,6 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/amragaey/guardrope/internal/text"
 )
 
 // quickCall is short enough that a hand edit during it is very unlikely.
@@ -52,24 +54,25 @@ func attribute(e Entry, log []Entry, gap bool, root string) func(path string) st
 		if gap {
 			return Unclear // a snapshot was missed, so changes are mixed together
 		}
-		if own != nil && touches(*own, path, root) {
+		quick := own != nil && time.Since(own.Time) <= quickCall
+		if own != nil && !e.Failed && touches(*own, path, root) && (own.Tool == "edit" || quick || text.WritesTo(own.Command, path)) {
 			return Agent
 		}
-		shell := false
+		unsure := own != nil && own.Tool != "edit" && !quick
 		for _, o := range open {
 			if touches(o, path, root) {
-				return Agent
+				if time.Since(o.Time) <= quickCall {
+					return Agent
+				}
+				unsure = true // it may have been refused, and the developer did it instead
 			}
-			shell = shell || o.Tool != "edit"
+			unsure = unsure || o.Tool != "edit"
 		}
-		if own != nil && own.Tool != "edit" {
-			if !shell && time.Since(own.Time) <= quickCall {
-				return Agent
-			}
+		switch {
+		case unsure:
 			return Unclear
-		}
-		if shell {
-			return Unclear
+		case own != nil && own.Tool != "edit":
+			return Agent
 		}
 		return You
 	}
