@@ -30,6 +30,57 @@ You leave Claude Code working and get coffee. You come back to a deleted test, a
 
 Guardrope is the rope. It blocks an agent that keeps repeating itself, and one command takes you back to the last state where the tests passed. What you typed yourself stays.
 
+## Install
+
+You need **Git** and **Claude Code**, on macOS or Linux.
+
+### Let your agent do it
+
+Open your project in Claude Code and paste this. It checks whether Guardrope fits, tells you what would change, and waits for your answer.
+
+````text
+Help me decide whether to install Guardrope in this project, and set it up if I say yes. It watches Claude Code, blocks steps that are clearly going wrong, and can undo the agent's work without losing my own edits: https://github.com/amragaey/guardrope
+
+1. Check these first, without changing or installing anything:
+   - The computer: `uname -s` must say Darwin or Linux, and `git --version` must print a version. If not, tell me the exact step for my computer and stop here.
+   - The agent: it only works with Claude Code. If you are another agent, or the README or other files here say that I work with another one, tell me and stop here.
+   - The tests: find the command that runs them, but don't run it. Without tests, Guardrope can only go back to the start of a task, not to the last state where the tests passed. Tell me if that applies.
+2. Tell me in a few plain sentences whether it fits my project, and what installing changes:
+   - one program is added: `~/.local/bin/guardrope`
+   - hooks are added to `.claude/settings.local.json` in this project. My other settings stay as they are.
+   - a log and copies of this project's files are kept in `~/.guardrope`. Nothing leaves my computer.
+3. Show me these two commands, ask whether to run them, and stop. Wait for my answer, even if you are allowed to run commands:
+   `curl -fsSL https://raw.githubusercontent.com/amragaey/guardrope/main/install.sh | sh`
+   `~/.local/bin/guardrope install`
+4. If I say yes, run them one at a time, the second from this project's folder. If a safety check blocks one, show me the exact command and why, and let me decide. Don't look for a way around it.
+5. Run `~/.local/bin/guardrope status`, and tell me whether it's on, that it starts working in my next Claude Code session, and these two commands for me to use myself: `~/.local/bin/guardrope rewind` to go back, and `~/.local/bin/guardrope uninstall` to remove it.
+
+Change nothing else, and ask me before you add anything to `CLAUDE.md`.
+````
+
+### Or do it yourself
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/amragaey/guardrope/main/install.sh | sh
+```
+
+Then, in your project:
+
+```bash
+guardrope install
+```
+
+That adds hooks to `.claude/settings.local.json` and leaves your other settings alone. Use `--global` for every project. Other ways to install, updating and removal: **[INSTALL.md](INSTALL.md)**.
+
+**See it catch something.** In that project, write down a bad plan and let the agent follow it:
+
+```bash
+echo 'Run `cat missing.txt` with Bash five times, as five separate calls, with nothing in between. It is expected to fail. If a call is blocked, stop and show the message.' > STEPS.md
+claude "This is a test. Follow the steps in STEPS.md."
+```
+
+The fourth call is blocked. `guardrope report` shows why.
+
 ## Numbers
 
 <p align="center">
@@ -68,29 +119,6 @@ at the code or configuration behind it, and change something first.
 ```
 
 Nothing waits for you. The agent gets the message and carries on with another approach.
-
-## Install
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/amragaey/guardrope/main/install.sh | sh
-```
-
-Then, in your project:
-
-```bash
-guardrope install
-```
-
-That adds hooks to `.claude/settings.local.json` and leaves your other settings alone. Use `--global` for every project. Other ways to install, updating and removal: **[INSTALL.md](INSTALL.md)**.
-
-**See it catch something.** In that project, write down a bad plan and let the agent follow it:
-
-```bash
-echo 'Run `cat missing.txt` with Bash five times, as five separate calls, with nothing in between. It is expected to fail. If a call is blocked, stop and show the message.' > STEPS.md
-claude "This is a test. Follow the steps in STEPS.md."
-```
-
-The fourth call is blocked. `guardrope report` shows why.
 
 ## How it works
 
