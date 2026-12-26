@@ -80,3 +80,34 @@ func TestSlowCommandsThatWriteAFileAreUndone(t *testing.T) {
 		})
 	}
 }
+
+// The agent takes the developer's edit for a stray change and discards it.
+func TestRewindBringsBackAnEditTheAgentThrewAway(t *testing.T) {
+	r := repo(t)
+	r.prompt("go")
+	r.agentEdit("a.txt", "agent\n")
+	r.put("b.txt", "b\nby hand\n")
+	r.agentShell("git checkout -- b.txt")
+	r.want("b.txt", "b\n")
+	if out := r.cli("rewind", "--start", "--dry-run"); !strings.Contains(out, "Bring back (your edits that the agent threw away):\n  b.txt") {
+		t.Errorf("the preview doesn't offer it:\n%s", out)
+	}
+	r.cli("rewind", "--start", "--yes")
+	r.want("a.txt", ten)
+	r.want("b.txt", "b\nby hand\n")
+	r.cli("rewind", "--undo", "--yes")
+	r.want("a.txt", "agent\n")
+	r.want("b.txt", "b\n")
+}
+
+func TestRewindIsQuietAboutEditsYouUndidYourself(t *testing.T) {
+	r := repo(t)
+	r.prompt("go")
+	r.put("b.txt", "by hand\n")
+	r.agentEdit("a.txt", "agent\n")
+	r.put("b.txt", "b\n")
+	r.agentEdit("dir/c.txt", "agent\n")
+	if out := r.cli("rewind", "--start", "--dry-run"); strings.Contains(out, "b.txt") {
+		t.Errorf("b.txt is as it was, but:\n%s", out)
+	}
+}

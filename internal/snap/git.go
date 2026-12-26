@@ -102,6 +102,25 @@ func (s *Store) Diff(ctx context.Context, from, to string) ([]Change, error) {
 	return out, nil
 }
 
+// Files looks up paths in a snapshot. Paths it doesn't hold get an empty File.
+func (s *Store) Files(ctx context.Context, tree string, paths []string) (map[string]File, error) {
+	out := map[string]File{}
+	if len(paths) == 0 {
+		return out, nil
+	}
+	b, err := s.git(ctx, nil, append([]string{"--literal-pathspecs", "ls-tree", "-r", "-z", "--full-tree", tree, "--"}, paths...)...)
+	if err != nil {
+		return nil, err
+	}
+	for _, l := range split(b) {
+		meta, path, _ := strings.Cut(l, "\t")
+		if f := strings.Fields(meta); len(f) == 3 {
+			out[path] = File{f[0], f[2]}
+		}
+	}
+	return out, nil
+}
+
 // Blobs loads file contents. It fails unless every one is readable, so a
 // restore never starts with something missing.
 func (s *Store) Blobs(ctx context.Context, hashes []string) (map[string][]byte, error) {
