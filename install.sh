@@ -9,7 +9,12 @@ main() {
 
   case "$(uname -s)" in Darwin) os=darwin ;; Linux) os=linux ;; *) fail "Guardrope runs on macOS and Linux only." ;; esac
   case "$(uname -m)" in arm64 | aarch64) arch=arm64 ;; x86_64 | amd64) arch=amd64 ;; *) fail "No build for $(uname -m)." ;; esac
-  command -v git >/dev/null || fail "Guardrope needs git."
+  if ! git --version >/dev/null 2>&1; then # on a Mac, a git that only shows an error may exist
+    case "$os" in
+      darwin) fail "Guardrope needs Git. Run: xcode-select --install   Then run this again. Nothing was changed." ;;
+      *) fail "Guardrope needs Git. Install it, for example with: sudo apt install git   Then run this again. Nothing was changed." ;;
+    esac
+  fi
 
   file="guardrope-$os-$arch"
   tmp=$(mktemp -d)
@@ -28,6 +33,7 @@ main() {
     *":$bin:"*) echo "Next, in your project: guardrope install" ;;
     *) echo "$bin isn't on your PATH. Next, in your project: $bin/guardrope install" ;;
   esac
+  command -v claude >/dev/null || echo "Note: Claude Code wasn't found on your PATH. Guardrope only works with it: https://code.claude.com/docs/en/setup"
 }
 
 fail() {
