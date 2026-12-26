@@ -10,6 +10,7 @@
 - The first snapshot of a project is no longer missed when the computer is busy.
 - Notices failing tests when `| tail` cuts off the summary.
 - Allows `git rm --cached .env`, which leaves the file itself alone.
+- Stays quiet when the agent waits before each try, as in `sleep 30 && gh pr checks`.
 - Stays quiet when you ask for a command to be repeated, for example to check a flaky test.
 - `guardrope version` shows the right version after `go install`.
 - Rewind also restores files that the agent changed with a long-running script, when the script clearly writes them.
