@@ -86,7 +86,7 @@ func hook() {
 			st.LogError(session.Load().(string), r)
 		}
 	}()
-	time.AfterFunc(2*time.Second, func() {
+	time.AfterFunc(patience*2*time.Second, func() {
 		st.LogError(session.Load().(string), "gave up after 2 seconds")
 		os.Exit(0)
 	})

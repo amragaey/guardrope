@@ -13,10 +13,11 @@ jobs:
         include:
           - { name: linux, os: ubuntu-latest }
           # Intel, because GitHub often has no Apple silicon machine free and then fails the job.
-          # These are slow, and tests running side by side would hit Guardrope's time limits.
-          - { name: mac, os: macos-26-intel, flags: -parallel 1 }
+          # These are slow, so the tests run one at a time and with longer time limits.
+          - { name: mac, os: macos-26-intel, flags: -parallel 1, patient: 1 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    env: { GUARDROPE_TEST_PATIENT: "${{ matrix.patient }}" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
