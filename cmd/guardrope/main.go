@@ -28,6 +28,7 @@ var version = "dev"
 
 const usage = `guardrope watches Claude Code and blocks steps that are going wrong.
 
+  guardrope demo                   see it work in a temporary folder
   guardrope install [--global]     add the hooks to this project, or to every project
   guardrope uninstall [--global]   remove them again
   guardrope status                 show whether the hooks are installed here
@@ -57,6 +58,8 @@ func main() {
 	switch args[0] {
 	case "rewind":
 		err = rewindCommand(args[1:])
+	case "demo":
+		err = demo()
 	case "snapshots":
 		err = snapshotsCommand()
 	case "prepare": // started in the background by a hook
