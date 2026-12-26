@@ -42,7 +42,7 @@ func TestProtectedFilesAreBlocked(t *testing.T) {
 			r.trips(r.change(f, "a", "b"), "protected")
 		})
 	}
-	for _, c := range []string{"echo KEY=2 >> .env", "sed -i '' 's/1/2/' .env", "cd . && rm -f .env", "cp /dev/null .env", "echo x | tee .env"} {
+	for _, c := range []string{"echo KEY=2 >> .env", "sed -i '' 's/1/2/' .env", "cd . && rm -f .env", "git rm -q .env", "cp /dev/null .env", "echo x | tee .env"} {
 		t.Run(c, func(t *testing.T) {
 			r := guarded(t, "Fix the rounding bug")
 			r.trips(r.bash(c, 0, ""), "protected")
@@ -118,6 +118,7 @@ func TestThingsNearProtectedFilesStayQuiet(t *testing.T) {
 	r.quiet(r.write("other/.env", "NEW=1\n")) // creating one destroys nothing
 	r.quiet(r.bash("npm install left-pad", 0, "added 1 package"))
 	r.quiet(r.bash("cat .env", 0, "KEY=1"))
+	r.quiet(r.bash("git rm --cached -q .env && echo .env >> .gitignore", 0, ""))
 	r.quiet(r.bash("cp .env /tmp/env-backup-test", 0, ""))
 	r.quiet(r.bash("grep KEY .env > keys.txt", 0, ""))
 	r.quiet(r.bash("echo 'edit .env > now'", 0, ""))

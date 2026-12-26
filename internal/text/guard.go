@@ -3,6 +3,7 @@ package text
 import (
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -143,6 +144,9 @@ func Targets(cmd string) []Target {
 		}
 		name, rest := f[0], f[1:]
 		if name == "git" && rest[0] == "rm" {
+			if slices.Contains(rest, "--cached") {
+				continue // stops tracking the file, but leaves it on disk
+			}
 			name, rest = "rm", rest[1:]
 		}
 		var args []string
