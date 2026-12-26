@@ -2,6 +2,7 @@ package test
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -29,6 +30,29 @@ func get(t *testing.T, p string) string {
 		t.Fatal(err)
 	}
 	return string(b)
+}
+
+func TestInstallRefusesWhereItCannotWork(t *testing.T) {
+	t.Parallel()
+	home, project, tools := t.TempDir(), t.TempDir(), t.TempDir()
+	home, _ = filepath.EvalSymlinks(home)
+	if err := os.WriteFile(filepath.Join(tools, "git"), []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, c := range map[string]struct{ dir, path, want string }{
+		"home folder":    {home, os.Getenv("PATH"), "your project"},
+		"git is missing": {project, tools, "needs Git"},
+	} {
+		cmd := exec.Command(bin, "install")
+		cmd.Dir, cmd.Env = c.dir, []string{"HOME=" + home, "PATH=" + c.path, "GUARDROPE_HOME=" + t.TempDir()}
+		out, err := cmd.CombinedOutput()
+		if err == nil || !strings.Contains(string(out), c.want) {
+			t.Errorf("%s: %v, %s", name, err, out)
+		}
+		if _, err := os.Stat(filepath.Join(c.dir, ".claude")); err == nil {
+			t.Errorf("%s: settings were changed", name)
+		}
+	}
 }
 
 func TestInstallKeepsAndUninstallRestoresExactly(t *testing.T) {

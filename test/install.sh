@@ -14,6 +14,12 @@ cd "$CLAUDE_PROJECT_DIR"
 
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
+# Git that is missing, or Apple's placeholder for it, which exists but fails.
+mkdir "$tmp/nogit"; printf '#!/bin/sh\nexit 1\n' > "$tmp/nogit/git"; chmod +x "$tmp/nogit/git"
+if PATH="$tmp/nogit:$PATH" GUARDROPE_URL="file://$dist" sh "$script" 2>"$tmp/said"; then fail "installed without a working git"; fi
+grep -qE 'xcode-select --install|apt install git' "$tmp/said" || fail "it doesn't say how to get git"
+[ ! -e "$HOME/.local" ] || fail "something was installed without git"
+
 GUARDROPE_URL="file://$dist" sh "$script"
 export PATH="$HOME/.local/bin:$PATH"
 [ "$(guardrope version)" = "guardrope v0.0.0-test" ] || fail "the wrong version was installed"

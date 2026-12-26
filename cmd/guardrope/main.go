@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime/debug"
 	"slices"
@@ -338,6 +339,12 @@ func command(name string, args []string) error {
 		}
 		if filepath.Base(exe) != "guardrope" {
 			return errors.New("the program must be named guardrope, so that uninstall can recognise its hooks")
+		}
+		if home, _ := os.UserHomeDir(); !flag("--global") && (project == home || project == "/") {
+			return fmt.Errorf("%s is not a project. Go to your project's folder first, then run guardrope install", project)
+		}
+		if err := exec.Command("git", "--version").Run(); err != nil {
+			return errors.New("Guardrope needs Git, and `git --version` doesn't work here. Nothing was changed")
 		}
 		if err := install.Install(st.Dir(), settings, exe, claude.Events); err != nil {
 			return err
