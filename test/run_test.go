@@ -65,6 +65,11 @@ func (r *run) explain() {
 
 // settle waits for a first snapshot being taken in the background.
 func (r *run) settle() {
+	defer func() { // one may have started that finds nothing left to do
+		for i := 0; i < 500 && exec.Command("pgrep", "-f", "prepare "+r.project).Run() == nil; i++ {
+			time.Sleep(10 * time.Millisecond)
+		}
+	}()
 	for end := time.Now().Add(10 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
 		dirs, _ := filepath.Glob(filepath.Join(r.home, "snapshots", "*"))
 		ready, _ := filepath.Glob(filepath.Join(r.home, "snapshots", "*", "ready"))
