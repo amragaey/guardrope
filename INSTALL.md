@@ -12,6 +12,12 @@ curl -fsSL https://raw.githubusercontent.com/amragaey/guardrope/main/install.sh 
 
 Set `GUARDROPE_BIN` to use another folder.
 
+If your terminal doesn't find `guardrope`, add the folder to your PATH, or use the full path. For zsh, the default on a Mac:
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+```
+
 **Go 1.27 or later:**
 
 ```bash

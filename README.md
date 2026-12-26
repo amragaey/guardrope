@@ -67,8 +67,10 @@ curl -fsSL https://raw.githubusercontent.com/amragaey/guardrope/main/install.sh 
 Then, in your project:
 
 ```bash
-guardrope install
+~/.local/bin/guardrope install
 ```
+
+Further on, we write just `guardrope`. If your terminal doesn't find it, add `~/.local/bin` to your PATH, or keep using the full path.
 
 That adds hooks to `.claude/settings.local.json` and leaves your other settings alone. Use `--global` for every project. Other ways to install, updating and removal: **[INSTALL.md](INSTALL.md)**.
 
