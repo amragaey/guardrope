@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `guardrope demo` shows a blocked step and a rewind in a temporary folder.
 - Changes to CI pipelines and lock files are no longer blocked. If you didn't mention them, Guardrope tells you at the end of the task.
 - About a third less delay per edit in large repositories.
 - Rewind brings back an edit of yours that the agent threw away, for example with `git checkout -- file`.
