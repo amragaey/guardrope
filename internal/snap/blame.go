@@ -55,7 +55,10 @@ func attribute(e Entry, log []Entry, gap bool, root string) func(path string) st
 			return Unclear // a snapshot was missed, so changes are mixed together
 		}
 		quick := own != nil && time.Since(own.Time) <= quickCall
-		if own != nil && !e.Failed && touches(*own, path, root) && (own.Tool == "edit" || quick || text.WritesTo(own.Command, path)) {
+		if own != nil && !e.Failed && touches(*own, path, root) && (own.Tool == "edit" || quick) {
+			return Agent
+		}
+		if own != nil && own.Tool != "edit" && text.WritesTo(e.Script, path) {
 			return Agent
 		}
 		unsure := own != nil && own.Tool != "edit" && !quick

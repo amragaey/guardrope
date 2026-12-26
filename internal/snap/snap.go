@@ -45,6 +45,7 @@ type Entry struct {
 	Call    string              `json:"call,omitempty"`
 	Tool    string              `json:"tool,omitempty"`
 	Command string              `json:"cmd,omitempty"`
+	Script  string              `json:"-"` // the whole command, as Command is cut short
 	File    string              `json:"file,omitempty"`
 	Failed  bool                `json:"failed,omitempty"` // an edit that changed nothing
 	Good    string              `json:"good,omitempty"`   // snapshot that passed its tests
