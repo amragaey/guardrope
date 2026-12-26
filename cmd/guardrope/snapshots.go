@@ -21,10 +21,18 @@ import (
 )
 
 // Time limits. A missed snapshot is recorded as a gap, never guessed at.
-const (
-	callLimit   = time.Second             // usually under a tenth of that; slow machines need more
-	promptLimit = 1500 * time.Millisecond // once per message, and usually far less
+var (
+	callLimit   = patience * time.Second             // usually under a tenth of that; slow machines need more
+	promptLimit = patience * 1500 * time.Millisecond // once per message, and usually far less
 )
+
+// patience stretches the limits when our own tests run on a slow machine.
+var patience = func() time.Duration {
+	if os.Getenv("GUARDROPE_TEST_PATIENT") != "" {
+		return 5
+	}
+	return 1
+}()
 
 // record keeps the timeline of the project's files. It reports whether files
 // changed between the agent's calls. Problems here never affect the agent.

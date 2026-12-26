@@ -3,6 +3,7 @@
 ## Unreleased
 
 - About a third less delay per edit in large repositories.
+- Rewind brings back an edit of yours that the agent threw away, for example with `git checkout -- file`.
 - Rewind no longer undoes your own edit when you reject the agent's edit and make it yourself, when your change makes the agent's edit fail, or when you edit a file while a slow command that names it is running.
 - Slow computers get up to a second per snapshot instead of 0.3, so a rewind restores more there.
 - The first snapshot of a project is no longer missed when the computer is busy.

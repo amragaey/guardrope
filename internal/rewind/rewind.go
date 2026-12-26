@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"syscall"
 
@@ -21,6 +22,7 @@ const (
 	Restore  = "restore"
 	Remove   = "remove"
 	Merge    = "merge"
+	Back     = "back" // an edit of yours that the agent threw away
 	Yours    = "yours"
 	Unclear  = "unclear"
 	Conflict = "conflict"
@@ -169,6 +171,25 @@ func Plan(ctx context.Context, s *snap.Store, t Target, current string, includeU
 			}
 		}
 	}
+	// A file can look as it did at the target because the agent threw away your edit.
+	differs, same := map[string]bool{}, map[string]bool{}
+	for _, c := range changes {
+		differs[c.Path] = true
+	}
+	var paths []string
+	for p, y := range seen {
+		if y.keep && y.revert && !y.unclear && !differs[p] && !t.Undo {
+			paths, same[p] = append(paths, p), true
+		}
+	}
+	sort.Strings(paths)
+	files, err := s.Files(ctx, t.Tree, paths)
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range paths {
+		changes = append(changes, snap.Change{Path: p, Old: files[p], New: files[p]})
+	}
 	diffs := make([]map[string]snap.Change, len(t.steps)) // loaded only when merging
 	blob := func(f snap.File) ([]byte, error) {
 		m, err := s.Blobs(ctx, []string{f.Hash})
@@ -259,6 +280,12 @@ func Plan(ctx context.Context, s *snap.Store, t Target, current string, includeU
 				a.Kind = Remove
 			default:
 				a.Kind, a.mode, a.result = Merge, f.Mode, data
+				if same[c.Path] {
+					a.Kind = Back
+				}
+			}
+			if same[c.Path] && a.Kind == Yours {
+				continue // you undid it yourself
 			}
 		}
 		out = append(out, a)
@@ -276,7 +303,9 @@ func contains(l []string, s string) bool {
 }
 
 // Changes reports whether an action writes to the disk.
-func (a Action) Changes() bool { return a.Kind == Restore || a.Kind == Remove || a.Kind == Merge }
+func (a Action) Changes() bool {
+	return a.Kind == Restore || a.Kind == Remove || a.Kind == Merge || a.Kind == Back
+}
 
 // errNotDir: a parent has become a file, so the path itself is absent.
 var errNotDir = syscall.ENOTDIR
@@ -421,6 +450,7 @@ func Preview(plan []Action) string {
 	var b bytes.Buffer
 	for _, g := range [][2]string{
 		{Restore, "Restore"}, {Remove, "Remove (created by the agent)"}, {Merge, "Undo the agent's part and keep yours"},
+		{Back, "Bring back (your edits that the agent threw away)"},
 		{Yours, "Leave alone: your changes"}, {Conflict, "Leave alone: you and the agent changed the same lines"},
 		{Unclear, "Leave alone: can't tell who changed it (--include-unclear restores these)"},
 	} {
