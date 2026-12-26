@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Changes to CI pipelines and lock files are no longer blocked. If you didn't mention them, Guardrope tells you at the end of the task.
 - About a third less delay per edit in large repositories.
 - Rewind brings back an edit of yours that the agent threw away, for example with `git checkout -- file`.
 - Rewind no longer undoes your own edit when you reject the agent's edit and make it yourself, when your change makes the agent's edit fail, or when you edit a file while a slow command that names it is running.

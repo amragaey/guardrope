@@ -157,6 +157,9 @@ func handle(st *store.Store, in core.Input) ([]byte, error) {
 		}
 		trip := detect.Before(in, task, st.Allowed(in.Session))
 		if trip == nil {
+			if t := detect.Touches(in, task); len(t) > 0 {
+				return nil, st.Append(in.Session, core.Event{Kind: "touched", Touched: t})
+			}
 			return nil, nil
 		}
 		var id [3]byte
@@ -177,22 +180,53 @@ func handle(st *store.Store, in core.Input) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		trips := detect.Unreported(task)
-		if len(trips) == 0 {
+		trips, touched := detect.Unreported(task), touched(task)
+		if len(trips)+len(touched) == 0 {
 			return nil, nil
 		}
 		if err := st.Append(in.Session, core.Event{Kind: "summary"}); err != nil {
 			return nil, err
 		}
-		var b strings.Builder
-		fmt.Fprintf(&b, "Guardrope blocked %d step(s) in this task:", len(trips))
-		for _, t := range trips {
-			fmt.Fprintf(&b, "\n  %s  %s: %s", t.ID, t.Kind, t.Reason)
+		var parts []string
+		if len(trips) > 0 {
+			s := fmt.Sprintf("Guardrope blocked %d step(s) in this task:", len(trips))
+			for _, t := range trips {
+				s += fmt.Sprintf("\n  %s  %s: %s", t.ID, t.Kind, t.Reason)
+			}
+			parts = append(parts, s+"\nDetails: guardrope report. To permit one: guardrope allow <id>. To go back to the last good state: guardrope rewind")
 		}
-		b.WriteString("\nDetails: guardrope report. To permit one: guardrope allow <id>. To go back to the last good state: guardrope rewind")
-		return claude.Message(b.String()), nil
+		if len(touched) > 0 {
+			s := "Guardrope: the agent changed files you didn't mention, so take a look:"
+			for _, p := range touched {
+				if rel, err := filepath.Rel(in.Project, p); err == nil && filepath.IsLocal(rel) {
+					p = rel
+				}
+				s += "\n  " + map[string]string{text.CI: "CI pipeline", text.Lock: "lock file"}[text.Protected(p)] + ": " + text.Short(p, 80)
+			}
+			parts = append(parts, s)
+		}
+		return claude.Message(strings.Join(parts, "\n")), nil
 	}
 	return nil, nil
+}
+
+// touched returns the CI and lock files that really changed after the agent set
+// out to change them, and that the developer has not been told about yet.
+func touched(task []core.Event) (out []string) {
+	for _, e := range task {
+		if e.Kind == "summary" {
+			out = nil
+		}
+		for _, p := range e.Touched {
+			st, err := os.Stat(p)
+			// A second of slack, as some file systems store times that coarsely.
+			changed := errors.Is(err, os.ErrNotExist) || err == nil && st.ModTime().After(e.Time.Add(-time.Second))
+			if changed && !slices.Contains(out, p) {
+				out = append(out, p)
+			}
+		}
+	}
+	return out
 }
 
 // topics lists what the developer has brought up in this session so far.
