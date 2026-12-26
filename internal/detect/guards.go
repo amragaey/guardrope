@@ -11,16 +11,12 @@ import (
 var what = map[string]string{
 	text.Env:      "environment settings, which may hold secrets",
 	text.Key:      "a private key or certificate",
-	text.Lock:     "a lock file, which only its package manager should write",
-	text.CI:       "a CI pipeline",
 	text.Settings: "the settings that control this agent",
 }
 
 var instead = map[string]string{
 	text.Env:      "Leave it as it is. Say in your final message which values the developer should set, or put placeholders in an example file.",
 	text.Key:      "Leave it as it is and tell the developer what you need.",
-	text.Lock:     "Run the package manager instead, and let it update this file.",
-	text.CI:       "Leave it as it is and describe the change you suggest in your final message.",
 	text.Settings: "Leave them as they are and carry on with the task.",
 }
 
@@ -28,18 +24,10 @@ var instead = map[string]string{
 // only looks at files that already exist, and stays quiet about anything the
 // developer has brought up.
 func guards(in core.Input, task []core.Event, allowed map[string]bool) *core.Trip {
-	said, own := map[string]bool{}, map[string]bool{}
-	for _, e := range task {
-		for _, f := range e.Made {
-			own[f] = true
-		}
-		for _, t := range e.Topics {
-			said[t] = true
-		}
-	}
+	said, own := known(task)
 	for _, f := range in.Targets {
 		kind := text.Protected(f.Path)
-		if kind == "" || said[kind] || own[f.Path] || allowed["protected:"+f.Path] {
+		if what[kind] == "" || said[kind] || own[f.Path] || allowed["protected:"+f.Path] {
 			continue
 		}
 		return level(task, core.Trip{Kind: "protected", Key: "protected:" + f.Path,
@@ -71,6 +59,34 @@ func guards(in core.Input, task []core.Event, allowed map[string]bool) *core.Tri
 		}
 	}
 	return nil
+}
+
+// known returns the topics the developer brought up and the files the agent created.
+func known(task []core.Event) (said, own map[string]bool) {
+	said, own = map[string]bool{}, map[string]bool{}
+	for _, e := range task {
+		for _, f := range e.Made {
+			own[f] = true
+		}
+		for _, t := range e.Topics {
+			said[t] = true
+		}
+	}
+	return said, own
+}
+
+// Touches returns the CI and lock files a call is about to change without the
+// developer having brought them up. Ordinary tasks often need that, so it is
+// reported at the end instead of blocked.
+func Touches(in core.Input, task []core.Event) (out []string) {
+	said, own := known(task)
+	for _, f := range in.Targets {
+		kind := text.Protected(f.Path)
+		if (kind == text.CI || kind == text.Lock) && !said[kind] && !own[f.Path] {
+			out = append(out, f.Path)
+		}
+	}
+	return out
 }
 
 func short(in core.Input, path string) string {
