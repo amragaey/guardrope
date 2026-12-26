@@ -35,7 +35,7 @@ type Target struct {
 
 // Event is one line of the session log.
 type Event struct {
-	Kind    string    `json:"k"` // "prompt", "call", "outside" (files changed between calls), "trip", "summary"
+	Kind    string    `json:"k"` // "prompt", "call", "outside" (files changed between calls), "trip", "touched", "summary"
 	Time    time.Time `json:"t"`
 	Agent   string    `json:"a,omitempty"`
 	Project string    `json:"p,omitempty"`
@@ -46,10 +46,11 @@ type Event struct {
 	Failed  bool      `json:"fail,omitempty"`
 	Error   string    `json:"err,omitempty"` // hash of the normalised error
 	Excerpt string    `json:"line,omitempty"`
-	Changed bool      `json:"chg,omitempty"`    // the call edited files
-	Tests   bool      `json:"tests,omitempty"`  // the check runs tests
-	Topics  []string  `json:"topics,omitempty"` // sensitive things the developer has brought up
-	Made    []string  `json:"made,omitempty"`   // sensitive files the agent created itself
+	Changed bool      `json:"chg,omitempty"`     // the call edited files
+	Tests   bool      `json:"tests,omitempty"`   // the check runs tests
+	Topics  []string  `json:"topics,omitempty"`  // sensitive things the developer has brought up
+	Made    []string  `json:"made,omitempty"`    // sensitive files the agent created itself
+	Touched []string  `json:"touched,omitempty"` // CI and lock files the agent set out to change
 	Trip    *Trip     `json:"trip,omitempty"`
 }
 

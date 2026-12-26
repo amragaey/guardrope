@@ -2,12 +2,14 @@
 
 ## Unreleased
 
+- Changes to CI pipelines and lock files are no longer blocked. If you didn't mention them, Guardrope tells you at the end of the task.
 - About a third less delay per edit in large repositories.
 - Rewind brings back an edit of yours that the agent threw away, for example with `git checkout -- file`.
 - Rewind no longer undoes your own edit when you reject the agent's edit and make it yourself, when your change makes the agent's edit fail, or when you edit a file while a slow command that names it is running.
 - Slow computers get up to a second per snapshot instead of 0.3, so a rewind restores more there.
 - The first snapshot of a project is no longer missed when the computer is busy.
 - Notices failing tests when `| tail` cuts off the summary.
+- Stays quiet when the agent waits before each try, as in `sleep 30 && gh pr checks`.
 - Stays quiet when you ask for a command to be repeated, for example to check a flaky test.
 - `guardrope version` shows the right version after `go install`.
 - Rewind also restores files that the agent changed with a long-running script, when the script clearly writes them.

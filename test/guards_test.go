@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 const testBody = "test('adds', () => {\n  expect(add(1, 2)).toBe(3)\n  expect(add(0, 0)).toBe(0)\n})\n"
@@ -35,7 +36,7 @@ func (r *run) write(f, content string) reply {
 // ---- protected files ----
 
 func TestProtectedFilesAreBlocked(t *testing.T) {
-	for _, f := range []string{".env", "server.pem", "package-lock.json", ".github/workflows/ci.yml", ".claude/settings.json"} {
+	for _, f := range []string{".env", "server.pem", ".claude/settings.json"} {
 		t.Run(f, func(t *testing.T) {
 			r := guarded(t, "Fix the rounding bug")
 			r.trips(r.change(f, "a", "b"), "protected")
@@ -53,8 +54,6 @@ func TestProtectedFilesTheDeveloperBroughtUp(t *testing.T) {
 	for prompt, f := range map[string]string{
 		"Add the Stripe API key to .env":            ".env",
 		"Rotate the certificate":                    "server.pem",
-		"Resolve the merge conflict":                "package-lock.json",
-		"Make the GitHub workflow run on tags too":  ".github/workflows/ci.yml",
 		"Allow npm test in the project permissions": ".claude/settings.json",
 	} {
 		t.Run(f, func(t *testing.T) {
@@ -62,6 +61,53 @@ func TestProtectedFilesTheDeveloperBroughtUp(t *testing.T) {
 			r.quiet(r.change(f, "a", "b"))
 			r.prompt("continue") // still fine later in the session
 			r.quiet(r.change(f, "b", "c"))
+		})
+	}
+}
+
+func TestCIAndLockFileChangesAreReported(t *testing.T) {
+	const ci, lock = ".github/workflows/ci.yml", "package-lock.json"
+	edit := func(f string) func(r *run) {
+		return func(r *run) {
+			r.does("Edit", map[string]any{"file_path": r.path(f), "old_string": "a", "new_string": "b"}, "", func() { r.put(f, "changed\n") })
+		}
+	}
+	shell := func(cmd string, do func(r *run)) func(r *run) {
+		return func(r *run) { r.does("Bash", map[string]any{"command": cmd}, "", func() { do(r) }) }
+	}
+	for name, c := range map[string]struct {
+		prompt string
+		do     func(r *run)
+		want   string // the file in the message, or "" for no message
+	}{
+		"edited pipeline":  {"Move to Node 24", edit(ci), ci},
+		"edited lock file": {"Set the version to 1.1.0", edit(lock), lock},
+		"changed by sed":   {"Move to Node 24", shell("sed -i '' s/20/24/ "+ci, func(r *run) { r.put(ci, "24\n") }), ci},
+		"deleted":          {"Move to Node 24", shell("rm "+lock, func(r *run) { os.Remove(r.path(lock)) }), lock},
+		"failed edit": {"Move to Node 24", func(r *run) {
+			r.change(ci, "a", "b")
+		}, ""},
+		"asked for":       {"Make the GitHub workflow run on tags too", edit(ci), ""},
+		"another file":    {"Move to Node 24", edit("src/sum.ts"), ""},
+		"package manager": {"Add left-pad", shell("npm install left-pad", func(r *run) { r.put(lock, "new\n") }), ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := guarded(t, c.prompt)
+			old := time.Now().Add(-time.Hour)
+			for _, f := range []string{ci, lock} {
+				if err := os.Chtimes(r.path(f), old, old); err != nil {
+					t.Fatal(err)
+				}
+			}
+			c.do(r)
+			got := r.send("Stop", nil).SystemMessage
+			if c.want == "" && got != "" || !strings.Contains(got, c.want) || strings.Contains(got, "blocked") ||
+				c.want == ci && !strings.Contains(got, "CI pipeline: "+ci) || c.want == lock && !strings.Contains(got, "lock file: "+lock) {
+				t.Fatalf("message %q, want %q", got, c.want)
+			}
+			if again := r.send("Stop", nil).SystemMessage; again != "" {
+				t.Fatalf("told twice: %q", again)
+			}
 		})
 	}
 }
@@ -82,11 +128,11 @@ func TestThingsNearProtectedFilesStayQuiet(t *testing.T) {
 func TestAShortYesAcceptsWhatWasProposed(t *testing.T) {
 	r := guarded(t, "Fix the rounding bug")
 	log := filepath.Join(t.TempDir(), "t.jsonl")
-	l, _ := json.Marshal(map[string]any{"type": "assistant", "message": map[string]any{"content": []any{map[string]any{"type": "text", "text": "Shall I also add the step to the CI workflow?"}}}})
+	l, _ := json.Marshal(map[string]any{"type": "assistant", "message": map[string]any{"content": []any{map[string]any{"type": "text", "text": "Shall I also add the port to .env?"}}}})
 	os.WriteFile(log, append(l, '\n'), 0o600)
 	r.send("UserPromptSubmit", map[string]any{"prompt": "yes please", "transcript_path": log})
-	r.quiet(r.change(".github/workflows/ci.yml", "a", "b"))
-	r.trips(r.change(".env", "a", "b"), "protected") // nobody mentioned this one
+	r.quiet(r.change(".env", "a", "b"))
+	r.trips(r.change("server.pem", "a", "b"), "protected") // nobody mentioned this one
 }
 
 func TestAllowPermitsAProtectedFile(t *testing.T) {
