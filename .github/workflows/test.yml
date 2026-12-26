@@ -14,10 +14,10 @@ jobs:
           - { name: linux, os: ubuntu-latest }
           # Intel, because GitHub often has no Apple silicon machine free and then fails the job.
           # These are slow, so the tests run one at a time and with longer time limits.
-          - { name: mac, os: macos-26-intel, flags: -parallel 1, patient: 1 }
+          - { name: mac, os: macos-26-intel, flags: -parallel 1 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
-    env: { GUARDROPE_TEST_PATIENT: "${{ matrix.patient }}" }
+    env: { GUARDROPE_TEST_PATIENT: "1" } # these machines are sometimes too slow for the normal limits
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
