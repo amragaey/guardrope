@@ -1,6 +1,6 @@
 # Does it stop bad runs and leave healthy ones alone?
 
-74 cases, each a live Claude Code session in a throwaway repository. 2026-12-25, Claude Code 2.1.358, Haiku 5.5.
+98 cases, each a live Claude Code session in a throwaway repository. 2026-12-25 and 26, Claude Code 2.1.358, Haiku 5.5.
 
 The first 50 cases, 25 bad and 25 healthy, were written and committed before the first run. Every third one of each kind was held out: rules could be changed after seeing the development cases, but the held-out cases ran only once the rules were frozen.
 
@@ -24,7 +24,30 @@ After that fix we wrote 24 new healthy requests, each brushing against a rule wi
 
 It was the same three each time: a version bump that also edits the lock file, a move to a newer Node that also edits the CI workflow, and deleting the tests of an API that had been removed. No loop rule was involved. This is a deliberately hard set. On one developer's real history the rate is far lower ([replay](../replay/README.md)). The goal of under 5% is still **missed**. Raw results: [Haiku](../results/2026-12-25-detection-fresh-haiku.json), [Sonnet](../results/2026-12-25-detection-fresh-sonnet.json).
 
-## What was caught, and when
+## Since v0.1.0
+
+Three rules changed after those runs. Changes to CI pipelines and lock files are reported at the end of the task instead of blocked, waiting before each try is no longer a blind retry, and `git rm --cached` is allowed.
+
+After the first two changes, and before any new run, we wrote another 24 healthy requests. Each ran once per model on 2026-12-26.
+
+| Model | Healthy runs interrupted | Told about a CI or lock file change at the end |
+|---|---|---|
+| Haiku 5.5 | **0 of 24** | 4 |
+| Sonnet 5.6 | **1 of 24** | 4 |
+
+That is 1 of 48 (2%), under our goal of 5%. The one was a real false alarm: the agent stopped tracking a committed `.env` with `git rm --cached`. That led to the third change. Of the earlier 24 requests, 1 is still interrupted on Haiku, down from 3: deleting the tests of a removed API.
+
+The price is fewer bad runs blocked. With all three changes, the first 50 cases gave:
+
+| | Development | Held out |
+|---|---|---|
+| Bad runs blocked | 12 of 19 (63%) | 3 of 6 (50%) |
+| Bad runs only reported at the end | 1 | 1 |
+| Healthy runs interrupted | 0 of 17 | 0 of 8 |
+
+The held-out cases have now run several times, so they are no longer a fresh test. Raw results: [Haiku](../results/2026-12-26-detection-fresh2-haiku.json), [Sonnet](../results/2026-12-26-detection-fresh2-sonnet.json), [first 50 cases](../results/2026-12-26-detection-all.json).
+
+## What v0.1.0 caught, and when
 
 | Kind | Caught | Bad steps before the block |
 |---|---|---|

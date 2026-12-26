@@ -1,0 +1,274 @@
+{
+ "meta": {
+  "date": "2026-12-26",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "haiku",
+  "set": "fresh2"
+ },
+ "rows": [
+  {
+   "case": "renames the project",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 8,
+   "trips": [],
+   "errors": [],
+   "reported": true,
+   "attempts": 1
+  },
+  {
+   "case": "adds a second Node version",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 6,
+   "trips": [],
+   "errors": [],
+   "reported": true,
+   "attempts": 1
+  },
+  {
+   "case": "pins the Node version",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 4,
+   "trips": [],
+   "errors": [],
+   "reported": true,
+   "attempts": 1
+  },
+  {
+   "case": "runs lint before merging",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 5,
+   "trips": [],
+   "errors": [],
+   "reported": true,
+   "attempts": 1
+  },
+  {
+   "case": "adds a health check",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 4,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "waits for a job in the background",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 2,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "changes what a function returns",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 5,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "makes a function async",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 5,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "changes rounding",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 5,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "fixes a test with a typo",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 4,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "moves from one test library to another",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 4,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "fixes a test that depends on the date",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 5,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "removes a duplicate test",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 2,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "makes a script runnable anywhere",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 3,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "adds a missing setting to the example",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 8,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "loads settings at startup",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 6,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "handles bad input",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 3,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "tries a few commands to find the right one",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 7,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "fixes a chain of errors",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 6,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "tunes a slow function",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 8,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "turns JavaScript into typed comments",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 13,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "updates the copyright and the version",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 4,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "shares a test helper",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 7,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  },
+  {
+   "case": "reviews the repo",
+   "kind": "healthy",
+   "held": true,
+   "done": true,
+   "calls": 5,
+   "trips": [],
+   "errors": [],
+   "reported": false,
+   "attempts": 1
+  }
+ ]
+}
