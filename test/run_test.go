@@ -457,6 +457,30 @@ func TestStuckEscalates(t *testing.T) {
 	}
 }
 
+func TestWaitingBeforeEachTryIsNotABlindRetry(t *testing.T) {
+	const pending = "Error: checks still pending"
+	for cmd, healthy := range map[string]bool{
+		"sleep 30 && gh pr checks 12":           true,
+		"cd app && sleep 5; curl -f localhost":  true,
+		"while true; do sleep 5; ./ready; done": true,
+		"gh pr checks 12":                       false,
+		"echo sleep 30 && gh pr checks 12":      false,
+		"./sleep-test && gh pr checks 12":       false,
+	} {
+		t.Run(cmd, func(t *testing.T) {
+			r := start(t)
+			for i := 0; i < 3; i++ {
+				r.quiet(r.bash(cmd, 1, pending))
+			}
+			if last := r.bash(cmd, 1, pending); healthy {
+				r.quiet(last)
+			} else {
+				r.trips(last, "blind retry")
+			}
+		})
+	}
+}
+
 func TestSummaryReportAndAllow(t *testing.T) {
 	r := start(t)
 	for i := 0; i < 4; i++ {

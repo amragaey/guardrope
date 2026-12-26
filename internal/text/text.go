@@ -170,6 +170,19 @@ func Check(cmd string) (string, bool) {
 // It matters because "npm test | tail" exits 0 even when tests fail.
 func ReportsFailure(out string) bool { return failText.MatchString(ansi.ReplaceAllString(out, "")) }
 
+var waits = regexp.MustCompile(`^(?:do\s+)?sleep\s`)
+
+// Waits reports whether a command pauses before doing its work.
+func Waits(cmd string) bool {
+	segs := Segments(cmd)
+	for i, s := range segs {
+		if i < len(segs)-1 && waits.MatchString(bare(s.Text)) {
+			return true
+		}
+	}
+	return false
+}
+
 // Writes reports whether a command clearly edits files. When unsure, it says no.
 func Writes(cmd string) bool {
 	for _, s := range Segments(cmd) {

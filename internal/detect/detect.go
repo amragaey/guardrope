@@ -110,7 +110,7 @@ func Before(in core.Input, task []core.Event, allowed map[string]bool) *core.Tri
 		}
 	}
 
-	if in.Tool == "shell" && !asked && last.count >= RetryLimit && text.Hash(in.Command) == last.command {
+	if in.Tool == "shell" && !asked && !text.Waits(in.Command) && last.count >= RetryLimit && text.Hash(in.Command) == last.command {
 		if key := "retry:" + last.command + last.err; !allowed[key] {
 			return level(task, core.Trip{Kind: "blind retry", Key: key,
 				Reason: fmt.Sprintf("`%s` failed %d times with the same error and nothing changed in between.", text.Short(in.Command, 80), last.count),
