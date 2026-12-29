@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 (2026-12-29)
 
 - Installing checks for a working Git and a real project folder first, and says what to do if something is missing.
 - `guardrope demo` shows a blocked step and a rewind in a temporary folder.
