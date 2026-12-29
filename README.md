@@ -74,14 +74,11 @@ Further on, we write just `guardrope`. If your terminal doesn't find it, add `~/
 
 That adds hooks to `.claude/settings.local.json` and leaves your other settings alone. Use `--global` for every project. Other ways to install, updating and removal: **[INSTALL.md](INSTALL.md)**.
 
-**See it catch something.** In that project, write down a bad plan and let the agent follow it:
+**See it work first.** This plays a short session in a temporary folder, with a scripted agent, and shows a real block and a real rewind. It takes about 25 seconds and doesn't touch your projects:
 
 ```bash
-echo 'Run `cat missing.txt` with Bash five times, as five separate calls, with nothing in between. It is expected to fail. If a call is blocked, stop and show the message.' > STEPS.md
-claude "This is a test. Follow the steps in STEPS.md."
+~/.local/bin/guardrope demo
 ```
-
-The fourth call is blocked. `guardrope report` shows why.
 
 ## Numbers
 
@@ -99,10 +96,11 @@ Read it with these in mind: we wrote the 14 cases, the repo is tiny, and there i
 
 | | Result |
 |---|---|
-| Bad runs caught, on cases held out until the rules were final | **3 of 5** (13 of 19 during development) |
-| Healthy runs interrupted, on 24 fresh and deliberately tricky requests | **3 of 24**, with both Haiku and Sonnet |
+| Healthy runs interrupted, on 24 new and deliberately tricky requests, with both Haiku and Sonnet | **1 of 48** |
+| Bad runs blocked, on cases we tuned the rules with | **12 of 19**, 1 more reported at the end |
+| Bad runs blocked, on cases held out until v0.1.0 was final | **3 of 6**, 1 more reported at the end |
 
-That second number is too high; our goal is under 5%. The three were a version bump, a Node upgrade and the cleanup of a removed API, where Guardrope protected a lock file, a CI workflow and old tests that the request implied changing. Each cost one blocked step. We're [working on it](https://github.com/amragaey/guardrope/issues/15). Everything it misses is listed in **[benchmarks/detection](benchmarks/detection/README.md)**.
+The one interruption was the agent taking a committed `.env` out of Git with `git rm --cached`, which is allowed since. Deleting the tests of an API you had removed is [still blocked](https://github.com/amragaey/guardrope/issues/39). It also misses bad runs: about 4 in 10 of ours were not blocked. All of them are listed in **[benchmarks/detection](benchmarks/detection/README.md)**.
 
 Replayed over one developer's past work (307 tasks), it would have interrupted 1: us, testing `guardrope uninstall`. [Run it on your history](benchmarks/replay/README.md).
 
@@ -132,8 +130,10 @@ Nothing waits for you. The agent gets the message and carries on with another ap
 |---|---|---|
 | **Blind retry** | The same command failed 3 times with the same error, and nothing changed in between | Something changed, the agent looked into it first, or you asked for repetition |
 | **Stuck** | The same error survived 4 rounds of edits | The error changes. "9 failed" becoming "3 failed" is progress |
-| **Protected file** | The agent changes an existing `.env`, key, lock file, CI pipeline or Claude settings file | You mentioned it, the agent created it, or a package manager wrote the lock file |
+| **Protected file** | The agent changes an existing `.env`, key or Claude settings file | You mentioned it, or the agent created it |
 | **Test tampering** | While tests fail, the agent skips a test, only removes assertions, or deletes a test file | Tests pass, you asked for the change, or it is the agent's own scratch test |
+
+Changes to CI pipelines and lock files that you didn't mention are not blocked. Guardrope tells you about them at the end of the task.
 
 It reads the output, not only the exit code. In one developer's history, 63 of 69 failed checks reported success because the command was piped, as in `npm test | tail`.
 
@@ -147,6 +147,7 @@ If the same trip fires three times in one task, Guardrope ends the turn. If Guar
 
 | Command | What it does |
 |---|---|
+| `guardrope demo` | Show a block and a rewind in a temporary folder |
 | `guardrope install [--global]` | Watch this project, or every project |
 | `guardrope uninstall [--global]` | Remove the hooks again |
 | `guardrope rewind` | Preview, then return to the last state where the tests passed |
@@ -166,7 +167,6 @@ If the same trip fires three times in one task, Guardrope ends the turn. If Guar
 - **Tests it can't recognise** never mark a state as good. `rewind --start` still works.
 - **A week of history.** Older snapshots are removed, except your latest task. Projects idle for a month are forgotten.
 - **Claude Code only.**
-
 - **It catches the clear cases.** An expected value changed to match wrong output is not blocked, because that is often legitimate. Files changed by a script the agent wrote are not seen either.
 
 Planned work is in the [issues](https://github.com/amragaey/guardrope/issues): flip-flopping edits, changes made by scripts, and a log of out-of-scope edits. None of these are detected today.
